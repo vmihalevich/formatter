@@ -1,0 +1,240 @@
+{
+  "site": {
+    "name": "Formatter",
+    "tagline": "CSS, JavaScript ve HTML'i küçültün ve biçimlendirin",
+    "skip": "İçeriğe geç"
+  },
+  "meta": {
+    "app": {
+      "title": "Formatter — CSS, JavaScript ve HTML'i küçültün ve biçimlendirin",
+      "description": "Kodu yapıştırın ya da bir dosya bırakın, küçültülmüş veya biçimlendirilmiş halini alın: CSS, JavaScript ve HTML, tarayıcıda ya da ücretsiz bir API üzerinden. Hesap yok, hiçbir şey saklanmıyor."
+    },
+    "docs": {
+      "title": "API belgeleri — Formatter",
+      "description": "Tek bir POST isteği CSS, JavaScript ve HTML'i küçültür veya biçimlendirir. Uç noktalar, istek gövdesi biçimleri, JSON ve düz metin yanıtlar, hata kodları ve istek limitleri."
+    }
+  },
+  "nav": {
+    "app": "Formatter",
+    "docs": "API",
+    "docsLong": "API belgeleri"
+  },
+  "app": {
+    "lead": "Kodu yapıştırın, bir dosya bırakın ya da açın; sonra küçültün veya küçültülmüş bir dosyayı yeniden okunur hale getirin.",
+    "language": {
+      "label": "Dil",
+      "css": "CSS",
+      "js": "JavaScript",
+      "html": "HTML"
+    },
+    "mode": {
+      "label": "Ne yapılsın",
+      "minify": "Küçült",
+      "beautify": "Biçimlendir"
+    },
+    "indent": {
+      "label": "Girinti",
+      "two": "2 boşluk",
+      "four": "4 boşluk",
+      "tab": "Sekme"
+    },
+    "input": {
+      "label": "Giriş",
+      "placeholder": "Kodunuzu buraya yapıştırın ya da sayfanın herhangi bir yerine bir dosya bırakın.",
+      "file": "Dosya aç",
+      "clear": "Temizle",
+      "drop": "Yüklemek için dosyayı bırakın"
+    },
+    "output": {
+      "label": "Çıktı",
+      "placeholder": "Sonuç burada görünür.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "download": "İndir"
+    },
+    "editor": {
+      "hiddenTitle": "Önizleme için fazla büyük",
+      "hiddenNote": "Dosya yüklendi ve her zamanki gibi işlenecek — yalnızca önizleme kapalı: dosyadaki satır sayısı {n}, bunları çizmek sayfayı ağırlaştırırdı.",
+      "hiddenShow": "Yine de göster",
+      "plainNote": "100 KB üzerinde sözdizimi renklendirmesi kapanır — dosyanın kendisi olduğu gibi durur."
+    },
+    "run": {
+      "minify": "Küçült",
+      "beautify": "Biçimlendir",
+      "busy": "Çalışıyor…"
+    },
+    "stats": {
+      "input": "Giriş",
+      "output": "Çıktı",
+      "saved": "Kazanç",
+      "grew": "Artış",
+      "time": "Süre"
+    },
+    "errors": {
+      "empty": "Henüz işlenecek bir şey yok, önce biraz kod yapıştırın.",
+      "tooLarge": "Bu, tek bir istek için geçerli 2 MB sınırını aşıyor.",
+      "rateLimited": "İstek limitine ulaşıldı. {seconds} sn sonra tekrar deneyin.",
+      "invalid": "Kod ayrıştırılamadı, bu yüzden hiçbir şey değişmedi.",
+      "network": "İstek ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin.",
+      "unknown": "Bizim tarafımızda bir şeyler ters gitti."
+    },
+    "quota": {
+      "label": "Kalan istek",
+      "minute": "bu dakika {n}",
+      "day": "bugün {n}"
+    },
+    "privacy": "Kodunuz sunucumuzda işlenir; saklanmaz ve günlüğe yazılmaz.",
+    "h1": "CSS, JavaScript ve HTML'i küçültün ve biçimlendirin",
+    "kicker": "Ücretsiz, hesap yok, hiçbir şey saklanmıyor"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu"
+  },
+  "lang": {
+    "label": "Dil",
+    "switch": "Dili değiştir"
+  },
+  "footer": {
+    "docs": "API belgeleri",
+    "limits": "Limitler",
+    "privacy": "Hiçbir şey saklanmıyor"
+  },
+  "docs": {
+    "title": "API belgeleri",
+    "lead": "Tek bir POST isteği bir dosyayı biçimlendirir. Anahtar yok, hesap yok, imza yok: adres ile gövde, sözleşmenin tamamı.",
+    "toc": "Bu sayfada",
+    "quickstart": {
+      "title": "Hızlı başlangıç",
+      "lead": "Bir stil dosyasını küçültün ve sonucu yazdırın:",
+      "note": "{css} yerine {js} ya da {html}, {minify} yerine {beautify} yazın. Her kombinasyon çalışır."
+    },
+    "endpoints": {
+      "title": "Uç noktalar",
+      "lead": "Temel adres {base}. Aksi belirtilmedikçe aşağıdakilerin hepsi POST'tur.",
+      "colPath": "Yol",
+      "colMethod": "Yöntem",
+      "colPurpose": "Amaç",
+      "minify": "Küçültme, JSON yanıt",
+      "minifyRaw": "Küçültme, düz metin yanıt",
+      "beautify": "Biçimlendirme, JSON yanıt",
+      "beautifyRaw": "Biçimlendirme, düz metin yanıt",
+      "limits": "Bu IP'ye kalan hak, istek harcamadan",
+      "health": "Canlılık kontrolü, hiçbir zaman limite takılmaz",
+      "langNote": "{lang}, css, js veya html olabilir."
+    },
+    "request": {
+      "title": "Kodu göndermek",
+      "lead": "Her uç nokta üç gövde biçimini kabul eder; istemcinizde hangisi kolaysa onu seçin.",
+      "formTitle": "Form kodlamalı",
+      "formBody": "{type} olarak bir {input} alanı. Küçültme API’lerinin alışılmış olarak beklediği biçim budur, yani mevcut bir betikte yalnızca adres değişir.",
+      "jsonTitle": "JSON",
+      "jsonBody": "{input} dizesini içeren {type}.",
+      "rawTitle": "Ham gövde",
+      "rawBody": "Başka herhangi bir içerik türü: gövdenin kendisi koddur. {example} için kullanışlı.",
+      "maxTitle": "Boyut",
+      "maxBody": "İstek başına 2 MB. Daha büyüğü okunmadan 413 ile geri döner."
+    },
+    "params": {
+      "title": "Sorgu parametreleri",
+      "colName": "Ad",
+      "colValues": "Değerler",
+      "colMeaning": "Anlamı",
+      "indent": "Yalnızca biçimlendirmede: bir girinti seviyesinin ne olduğu."
+    },
+    "response": {
+      "title": "Yanıt",
+      "lead": "Başarılı bir çağrı JSON döndürür:",
+      "colField": "Alan",
+      "colType": "Tür",
+      "colMeaning": "Anlamı",
+      "ok": "Başarı durumunda her zaman true.",
+      "action": "minify ya da beautify: ne istendiyse o.",
+      "language": "css, js veya html.",
+      "inputBytes": "Gönderilenin bayt cinsinden boyutu.",
+      "outputBytes": "Sonucun bayt cinsinden boyutu.",
+      "savedBytes": "Aradaki fark; biçimlendirmede negatif olur.",
+      "savedPercent": "Aynı fark, tek ondalıklı yüzde olarak.",
+      "durationMs": "İşin ne kadar sürdüğü, milisaniye.",
+      "output": "Biçimlenmiş kodun kendisi."
+    },
+    "raw": {
+      "title": "Düz metin yanıtlar",
+      "body": "Herhangi bir biçimlendirme uç noktasının sonuna {raw} ekleyin; gövde yalnızca sonuçtan ibaret olur, {type} olarak. Başlıklar aynıdır. Çağıran taraf bir kabuksa kullanışlıdır:"
+    },
+    "headers": {
+      "title": "Yanıt başlıkları",
+      "colHeader": "Başlık",
+      "colMeaning": "Anlamı",
+      "duration": "Milisaniye cinsinden işlem süresi.",
+      "rateLimit": "Bu IP için her pencerede kalan hak.",
+      "retryAfter": "429 durumunda: tükenmiş pencerelerin en darının yeniden açılmasına kalan saniye."
+    },
+    "errors": {
+      "title": "Hatalar",
+      "lead": "Her hata aynı biçimde bir JSON’dur:",
+      "colStatus": "Durum",
+      "colTitle": "Başlık",
+      "colWhen": "Ne zaman",
+      "e400": "Gövde yok ya da input alanı boş.",
+      "e404": "Böyle bir yol yok.",
+      "e405": "Bir biçimlendirme uç noktası POST dışında bir yöntemle çağrıldı.",
+      "e413": "Gövde 2 MB'ı aşıyor.",
+      "e415": "Yoldaki dil css, js veya html değil.",
+      "e422": "Biçimlendirici kaynak kodu reddetti (genellikle bir sözdizimi hatası) ya da işlem çok uzun sürdü.",
+      "e429": "İstek limiti pencerelerinden biri tükendi. Retry-After değerine bakın.",
+      "e500": "Diğer her şey."
+    },
+    "limits": {
+      "title": "İstek limitleri",
+      "lead": "IP adresi başına beş kayan pencere, hepsi aynı anda uygulanır. Bir isteğin beşine birden sığması gerekir.",
+      "colWindow": "Pencere",
+      "colLimit": "Limit",
+      "second": "Saniyede",
+      "minute": "Dakikada",
+      "hour": "Saatte",
+      "day": "Günde",
+      "month": "Ayda",
+      "requests": "{n} istek",
+      "persist": "Sayaçlar diskteki küçük bir veritabanında tutulur, bu yüzden servisi yeniden başlatmak kimseye yepyeni bir gün kazandırmaz.",
+      "check": "{endpoint}, hiçbirini harcamadan beş pencerenin de güncel durumunu bildirir.",
+      "onLimit": "Bir pencere tükendiğinde yanıt 429 olur ve Retry-After başlığı en dar pencerenin yeniden açılmasına kaç saniye kaldığını verir. Hiçbir istek kuyruğa alınmaz."
+    },
+    "privacy": {
+      "title": "Ne saklanıyor",
+      "body": "Hiçbir şey. Kodunuz sunucumuza gönderilir, isteğin süresi boyunca bellekte tutulur ve sonra atılır. Diske yazılmaz ve hiçbir günlükte görünmez. Günlüklerde yalnızca şunlar bulunur: IP’nin kısaltılmış özeti, dil, eylem, bayt sayısı ve süre."
+    },
+    "faq": {
+      "title": "Sorular",
+      "q1": "Anahtar gerekiyor mu?",
+      "a1": "Hayır. Servis herkese açıktır, bunun yerine IP adresine göre sınırlanır.",
+      "q2": "Kodum bir yere gönderiliyor mu?",
+      "a2": "Yalnızca kendi sunucumuza. Tüm işlem orada, bellekte yapılır; kod ne saklanır ne de günlüğe yazılır.",
+      "q3": "Derleme betiğinde kullanabilir miyim?",
+      "a3": "Evet, raw uç noktaları tam da bunun için var. Limitlerin içinde kalın.",
+      "q4": "Küçültülmüş JavaScript'imdeki adlar neden değişmiş?",
+      "a4": "Küçültücü yerel değişken adlarını kısaltır; bu güvenlidir ve kazancın büyük kısmı buradan gelir. Biçimlendirmek özgün adları geri getirmez, hiçbir şey getiremez.",
+      "q5": "Gönderebileceğim en büyük dosya ne kadar?",
+      "a5": "Tek istekte 2 MB. Daha büyük dosyalar kırpılmaz, 413 ile reddedilir."
+    }
+  },
+  "home": {
+    "aboutTitle": "Bu nedir",
+    "about1": "Aynı sayfada bir CSS küçültücü, bir JavaScript küçültücü ve bir HTML küçültücü var; zaten küçültülmüş bir dosyayı okumanız gerektiğinde ise aynı üçü ters yönde çalışır. Kodu yapıştırın, sayfaya bir dosya bırakın ya da bir betiği API'ye yöneltin.",
+    "about2": "CSS ve JavaScript küçültücüleri temkinlidir: kaldırılabilecek boşlukları ve yorumları siler, kalması gerekenleri korur; böylece calc(100% + 5px) gibi bir değer bozulmadan geri döner. Küçültme de biçimlendirme de dahil her şey kendi sunucumuzda çalışır.",
+    "featuresTitle": "Neden bu araç",
+    "f1Title": "Varsayılan olarak güvenli",
+    "f1Text": "Sonradan tartışmak zorunda kalacağınız agresif yeniden yazma yok. Çıktı, aynı kodun daha küçük hali; ne demek istediğinize dair bir tahmin değil.",
+    "f2Title": "Her iki yönde de",
+    "f2Text": "Yayına çıkarken küçültün, küçültülmüş bir dosyayı yeniden okumak için biçimlendirin. Girinti olarak iki boşluk, dört boşluk ya da sekme: projeniz hangisini kullanıyorsa.",
+    "f3Title": "Yalnızca bir sayfa değil, bir API",
+    "f3Text": "Tek bir POST bir dosyayı biçimlendirir. Anahtar yok, hesap yok, imza yok: derleme betiğinize koyun ve unutun.",
+    "f4Title": "Hiçbir şey tutulmaz",
+    "f4Text": "Kodunuz istek süresince bellekte kalır, sonra atılır. Diske yazılmaz, hiçbir günlüğe ulaşmaz.",
+    "faqTitle": "Sık sorulan sorular",
+    "docsCta": "API belgelerini okuyun",
+    "docsCtaHint": "Uç noktalar, yanıt biçimleri, hata kodları ve istek limitleri."
+  }
+}

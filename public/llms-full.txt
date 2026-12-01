@@ -1,0 +1,221 @@
+# Formatter — full API documentation
+
+Minify and beautify CSS, JavaScript and HTML over HTTP.
+
+Site: https://formatter.nextwell.top
+API base: https://formatter.nextwell.top/api/v1
+
+There is no account, no API key and no signature. Requests are limited by IP
+address instead. One process serves both the web tool and the API, so everything
+the page does is a plain HTTP call you can make yourself.
+
+Throughout this document `{lang}` is one of `css`, `js` or `html`.
+
+## Where the work happens
+
+Everything runs on this server, in one process, built on `terser`, `clean-css`,
+`html-minifier-terser` and `js-beautify`. The CSS and JavaScript minifiers are
+conservative: they drop the whitespace and comments that can go and keep what
+cannot, so constructs like `calc(100% - 2rem)` survive intact. The JavaScript
+minifier also shortens local variable names, which is safe and is where most of
+the saving comes from; beautifying afterwards cannot bring the original names
+back, because they are gone. A job that runs past its time budget is stopped and
+answered with a 422.
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/minify/{lang}` | Minify, JSON response |
+| POST | `/api/v1/minify/{lang}/raw` | Minify, plain-text response |
+| POST | `/api/v1/beautify/{lang}` | Beautify, JSON response |
+| POST | `/api/v1/beautify/{lang}/raw` | Beautify, plain-text response |
+| GET | `/api/v1/limits` | What this IP has left, without spending a request |
+| GET | `/api/v1/health` | Liveness check, never rate limited |
+
+Calling a format endpoint with anything other than POST returns 405. A language
+outside `css`, `js`, `html` returns 415.
+
+## Sending the code
+
+Three body shapes are accepted on every POST endpoint. Pick whichever your
+client makes easy.
+
+**1. Form encoded.** An `input` field, `application/x-www-form-urlencoded`. This
+is the shape minifier APIs conventionally take.
+
+```
+curl -X POST https://formatter.nextwell.top/api/v1/minify/css \
+  --data-urlencode 'input=body { margin : 0 ; padding : 0 }'
+```
+
+**2. JSON.** `application/json` with an `input` string.
+
+```
+curl -X POST https://formatter.nextwell.top/api/v1/minify/js \
+  -H 'Content-Type: application/json' \
+  -d '{"input":"function add (a, b) { return a + b; }"}'
+```
+
+**3. Raw body.** Any other content type: the body is the code. Convenient for
+sending a file straight from disk.
+
+```
+curl -X POST https://formatter.nextwell.top/api/v1/minify/css/raw \
+  --data-binary @styles.css
+```
+
+From JavaScript:
+
+```js
+const res = await fetch('https://formatter.nextwell.top/api/v1/beautify/js?indent=2', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ input: source }),
+});
+const data = await res.json();
+console.log(data.output, data.saved_percent);
+```
+
+**Size.** 2 MB per request. Anything larger comes back as 413 without being
+read.
+
+## Query parameters
+
+| Parameter | Values | Meaning |
+| --- | --- | --- |
+| `indent` | `2` (default), `4`, `tab` | Beautify only: what one level of indentation is. |
+
+## The JSON response
+
+A successful call to a non-`/raw` endpoint returns 200 and this object:
+
+```json
+{
+  "ok": true,
+  "action": "minify",
+  "language": "css",
+  "input_bytes": 1024,
+  "output_bytes": 640,
+  "saved_bytes": 384,
+  "saved_percent": 37.5,
+  "duration_ms": 42,
+  "output": "p{color:red}"
+}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `ok` | boolean | Always `true` on a success. |
+| `action` | string | `minify` or `beautify` — what was asked for. |
+| `language` | string | `css`, `js` or `html`. |
+| `input_bytes` | number | Size of what was sent. |
+| `output_bytes` | number | Size of the result. |
+| `saved_bytes` | number | The difference; negative when beautifying. |
+| `saved_percent` | number | The same difference as a percentage, one decimal. |
+| `duration_ms` | number | How long the work took. |
+| `output` | string | The formatted code. |
+
+## Plain-text responses
+
+Append `/raw` to any format endpoint and the body is the result and nothing
+else, as `text/plain; charset=utf-8`. The headers are identical to the JSON
+form. Useful when the caller is a shell:
+
+```
+curl -s --data-binary @app.js \
+  https://formatter.nextwell.top/api/v1/minify/js/raw > app.min.js
+```
+
+## Response headers
+
+| Header | On | Meaning |
+| --- | --- | --- |
+| `X-Formatter-Duration` | success | Processing time in milliseconds. |
+| `X-RateLimit-Remaining-Second` … `-Month` | every rate-limited response | What is left in each of the five windows for this IP. |
+| `Retry-After` | 429 | Seconds until the tightest spent window reopens. |
+
+## Errors
+
+Every error, on the JSON and the raw endpoints alike, is JSON in the same shape:
+
+```json
+{
+  "errors": [
+    { "status": 429, "title": "Too many requests", "detail": "…" }
+  ]
+}
+```
+
+| Status | Title | When |
+| --- | --- | --- |
+| 400 | `Missing input` | No body, or an empty `input` field. |
+| 404 | `Not found` | No such path. |
+| 405 | `Method not allowed` | A format endpoint was called with something other than POST. |
+| 413 | `Payload too large` | The body is over 2 MB. |
+| 415 | `Unsupported language` | The language in the path is not `css`, `js` or `html`. |
+| 422 | `Malformed input` | The formatter refused the source — usually a syntax error — or took too long to process it. |
+| 429 | `Too many requests` | One of the rate-limit windows is spent. Read `Retry-After`. |
+| 500 | `Internal error` | Anything else. |
+
+## Rate limits
+
+Per IP address, five rolling windows, all enforced at once. A request has to fit
+in all five.
+
+| Window | Limit |
+| --- | --- |
+| Per second | 2 requests |
+| Per minute | 50 requests |
+| Per hour | 500 requests |
+| Per day | 1000 requests |
+| Per month | 10000 requests |
+
+The counters live in a small database on disk, so restarting the service does
+not hand anyone a fresh day. When a window is spent the answer is 429 with a
+`Retry-After` header giving the seconds until the tightest one reopens. Nothing
+is queued.
+
+`GET /api/v1/limits` reports the current state of all five windows without
+spending one:
+
+```
+curl https://formatter.nextwell.top/api/v1/limits
+```
+
+## What is kept
+
+Nothing. Your code is sent to this server, held in memory for the length of
+the request and dropped. It is not written to disk and never appears in a log.
+What the logs do carry: a truncated hash of the IP address, the language, the
+action, the byte count and the duration.
+
+## The site
+
+There are two pages, and they are the two halves of the same thing.
+
+**https://formatter.nextwell.top/ — the tool**, written for people. It opens on
+the tool itself: three language buttons (CSS, JavaScript, HTML), two mode buttons
+(minify, beautify), an indent choice that appears only for beautify, an input
+pane that takes a paste or a dropped file, a run button, and an output pane with
+copy and download. After a run it reports the byte count in, the byte count out,
+what was saved and how long it took — the same numbers the JSON response
+carries.
+
+Below the tool the page explains itself, in this order: what the service is;
+four short cards — conservative output, both
+directions, an API and not only a page, nothing kept; five common questions (a
+key is not needed, the code goes only to this server, the raw endpoints
+are meant for build scripts, minified JavaScript comes back with shortened
+variable names, 2 MB is the ceiling); and a link to the documentation.
+
+**https://formatter.nextwell.top/docs/ — the API**, the same contract written for
+people, section by section. This file is the machine-readable half of that page
+and is complete on its own; https://formatter.nextwell.top/llms.txt is the same
+thing cut down to one screen. Nothing about the API is documented anywhere else.
+
+Both pages exist in twelve languages — `en ru tr pl it es fr de uk zh ja ko` —
+English at the root and the rest under `/{lang}/`, so the German pair is
+`/de/` and `/de/docs/`. All 24 URLs are listed in
+https://formatter.nextwell.top/sitemap.xml. The pages are translated; the API,
+its parameters and its error titles are English everywhere.

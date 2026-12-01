@@ -1,0 +1,240 @@
+{
+  "site": {
+    "name": "Formatter",
+    "tagline": "压缩和格式化 CSS、JavaScript 和 HTML",
+    "skip": "跳到主要内容"
+  },
+  "meta": {
+    "app": {
+      "title": "Formatter — 压缩和格式化 CSS、JavaScript 和 HTML",
+      "description": "粘贴代码或拖入文件，即可压缩或格式化 CSS、JavaScript 和 HTML：可以在浏览器里完成，也可以通过免费 API 调用。无需账号，不保存任何内容。"
+    },
+    "docs": {
+      "title": "API 文档 — Formatter",
+      "description": "一次 POST 请求即可压缩或格式化 CSS、JavaScript 和 HTML。包含端点、请求体格式、JSON 与纯文本响应、错误码和速率限制。"
+    }
+  },
+  "nav": {
+    "app": "Formatter",
+    "docs": "API",
+    "docsLong": "API 文档"
+  },
+  "app": {
+    "lead": "粘贴代码、拖入文件或直接打开一个文件，然后压缩它，或者把压缩过的文件还原成能读的样子。",
+    "language": {
+      "label": "语言",
+      "css": "CSS",
+      "js": "JavaScript",
+      "html": "HTML"
+    },
+    "mode": {
+      "label": "操作",
+      "minify": "压缩",
+      "beautify": "格式化"
+    },
+    "indent": {
+      "label": "缩进",
+      "two": "2 个空格",
+      "four": "4 个空格",
+      "tab": "制表符"
+    },
+    "input": {
+      "label": "输入",
+      "placeholder": "在这里粘贴代码，或把文件拖到页面的任意位置。",
+      "file": "打开文件",
+      "clear": "清空",
+      "drop": "松开鼠标即可载入文件"
+    },
+    "output": {
+      "label": "输出",
+      "placeholder": "结果显示在这里。",
+      "copy": "复制",
+      "copied": "已复制",
+      "download": "下载"
+    },
+    "editor": {
+      "hiddenTitle": "太大，无法预览",
+      "hiddenNote": "文件已载入，仍会照常格式化，只是关掉了预览：绘制 {n} 行会让页面变得很卡。",
+      "hiddenShow": "仍然显示",
+      "plainNote": "超过 100 KB 后语法着色会关闭，文件本身完好无损。"
+    },
+    "run": {
+      "minify": "压缩",
+      "beautify": "格式化",
+      "busy": "处理中…"
+    },
+    "stats": {
+      "input": "输入",
+      "output": "输出",
+      "saved": "节省",
+      "grew": "增加",
+      "time": "耗时"
+    },
+    "errors": {
+      "empty": "还没有可处理的内容，请先粘贴代码。",
+      "tooLarge": "超过了单次请求 2 MB 的上限。",
+      "rateLimited": "已达到速率限制，请在 {seconds} 秒后重试。",
+      "invalid": "代码无法解析，因此没有做任何改动。",
+      "network": "请求没有送达，请检查网络连接后重试。",
+      "unknown": "服务端出了问题。"
+    },
+    "quota": {
+      "label": "剩余请求",
+      "minute": "本分钟 {n} 次",
+      "day": "今天 {n} 次"
+    },
+    "privacy": "你的代码在我们的服务器上处理，不会被保存，也不会写入日志。",
+    "h1": "压缩和格式化 CSS、JavaScript 和 HTML",
+    "kicker": "免费，无需账号，不保存任何内容"
+  },
+  "theme": {
+    "label": "主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "lang": {
+    "label": "语言",
+    "switch": "切换语言"
+  },
+  "footer": {
+    "docs": "API 文档",
+    "limits": "限制",
+    "privacy": "不保存任何内容"
+  },
+  "docs": {
+    "title": "API 文档",
+    "lead": "一次 POST 请求就能处理一个文件。不需要密钥、账号或签名——地址加上请求体就是全部约定。",
+    "toc": "本页内容",
+    "quickstart": {
+      "title": "快速开始",
+      "lead": "压缩一个样式表并打印结果：",
+      "note": "把 {css} 换成 {js} 或 {html}，把 {minify} 换成 {beautify}。任意组合都可用。"
+    },
+    "endpoints": {
+      "title": "端点",
+      "lead": "基础地址是 {base}。下面的接口除非另有说明，都是 POST。",
+      "colPath": "路径",
+      "colMethod": "方法",
+      "colPurpose": "用途",
+      "minify": "压缩，返回 JSON",
+      "minifyRaw": "压缩，返回纯文本",
+      "beautify": "格式化，返回 JSON",
+      "beautifyRaw": "格式化，返回纯文本",
+      "limits": "查看该 IP 的剩余额度，且不消耗请求",
+      "health": "存活检查，不受速率限制",
+      "langNote": "{lang} 是 css、js 或 html 之一。"
+    },
+    "request": {
+      "title": "发送代码",
+      "lead": "每个端点都接受三种请求体格式，选客户端最方便的那种即可。",
+      "formTitle": "表单编码",
+      "formBody": "一个 {input} 字段，{type}。这正是压缩类 API 惯常接受的格式，已有的脚本只需改地址。",
+      "jsonTitle": "JSON",
+      "jsonBody": "{type}，其中带有一个 {input} 字符串。",
+      "rawTitle": "原始请求体",
+      "rawBody": "其他任何内容类型：请求体本身就是代码。用 {example} 时很方便。",
+      "maxTitle": "大小",
+      "maxBody": "每次请求 2 MB。超过的请求不会被读取，直接返回 413。"
+    },
+    "params": {
+      "title": "查询参数",
+      "colName": "名称",
+      "colValues": "取值",
+      "colMeaning": "含义",
+      "indent": "仅格式化时有效：一级缩进用什么。"
+    },
+    "response": {
+      "title": "响应",
+      "lead": "调用成功时返回 JSON：",
+      "colField": "字段",
+      "colType": "类型",
+      "colMeaning": "含义",
+      "ok": "成功时恒为 true。",
+      "action": "minify 或 beautify——请求的是哪种操作。",
+      "language": "css、js 或 html。",
+      "inputBytes": "发送内容的大小，单位字节。",
+      "outputBytes": "结果的大小，单位字节。",
+      "savedBytes": "两者之差；格式化时为负数。",
+      "savedPercent": "同一差值的百分比，保留一位小数。",
+      "durationMs": "处理耗时，单位毫秒。",
+      "output": "处理后的代码。"
+    },
+    "raw": {
+      "title": "纯文本响应",
+      "body": "在任意一个处理端点后面加上 {raw}，响应体就只有结果本身，类型是 {type}。响应头不变。从 shell 调用时很方便："
+    },
+    "headers": {
+      "title": "响应头",
+      "colHeader": "标头",
+      "colMeaning": "含义",
+      "duration": "处理耗时，单位毫秒。",
+      "rateLimit": "该 IP 在每个时间窗口内的剩余额度。",
+      "retryAfter": "出现 429 时：已用尽的窗口中最严格的那个重新开放还需多少秒。"
+    },
+    "errors": {
+      "title": "错误",
+      "lead": "所有错误都是 JSON，形状始终相同：",
+      "colStatus": "状态码",
+      "colTitle": "标题",
+      "colWhen": "触发时机",
+      "e400": "没有请求体，或 input 字段为空。",
+      "e404": "路径不存在。",
+      "e405": "用 POST 以外的方法调用了处理端点。",
+      "e413": "请求体超过 2 MB。",
+      "e415": "路径中的语言不是 css、js 或 html。",
+      "e422": "处理器拒绝了这段源码（通常是语法错误），或者处理耗时过长。",
+      "e429": "某个速率限制窗口已用尽，请查看 Retry-After。",
+      "e500": "其他情况。"
+    },
+    "limits": {
+      "title": "速率限制",
+      "lead": "按 IP 地址计算，五个滑动窗口同时生效。一次请求必须同时满足这五个窗口。",
+      "colWindow": "窗口",
+      "colLimit": "上限",
+      "second": "每秒",
+      "minute": "每分钟",
+      "hour": "每小时",
+      "day": "每天",
+      "month": "每月",
+      "requests": "{n} 次",
+      "persist": "计数器保存在磁盘上的一个小数据库里，因此重启服务不会让任何人重新拿到一整天的额度。",
+      "check": "{endpoint} 会返回五个窗口的当前状态，而不消耗任何额度。",
+      "onLimit": "某个窗口用尽时会返回 429，并带上 Retry-After 响应头，给出最严格的那个窗口重新开放所需的秒数。请求不会排队。"
+    },
+    "privacy": {
+      "title": "会保留什么",
+      "body": "什么都不保留。代码会发送到我们的服务器，在请求持续期间保存在内存中，之后即被丢弃。它不会写入磁盘，也不会出现在日志中。日志只记录：截断后的 IP 哈希、语言、操作、字节数和耗时。"
+    },
+    "faq": {
+      "title": "常见问题",
+      "q1": "需要密钥吗？",
+      "a1": "不需要。服务是开放的，改用 IP 地址来限流。",
+      "q2": "我的代码会被发到别处吗？",
+      "a2": "只发送到我们自己的服务器。所有处理都在那里于内存中完成，代码既不会被保存，也不会被记入日志。",
+      "q3": "可以在构建脚本里用吗？",
+      "a3": "可以，raw 端点就是为此准备的。注意不要超出限制。",
+      "q4": "为什么压缩后的 JavaScript 里的名字变了？",
+      "a4": "压缩器会缩短局部变量名，这是安全的，也是体积缩减的主要来源。格式化并不会把原来的名字找回来——任何工具都做不到。",
+      "q5": "最大能发送多大的文件？",
+      "a5": "单次请求 2 MB。更大的文件会被以 413 拒绝，而不是被截断。"
+    }
+  },
+  "home": {
+    "aboutTitle": "这是什么",
+    "about1": "一个页面里就能做 CSS 压缩、JavaScript 压缩和 HTML 压缩；需要读懂已经压缩过的文件时，这三种也能反过来做格式化。粘贴代码、把文件拖到页面上，或者让脚本直接调用 API。",
+    "about2": "CSS 和 JavaScript 压缩器很保守：能删的空白和注释会删，必须保留的会保留，所以像 calc(100% + 5px) 这样的值会原样返回。压缩和格式化全部在我们自己的服务器上完成。",
+    "featuresTitle": "为什么用这个",
+    "f1Title": "默认就安全",
+    "f1Text": "没有事后还要跟它争论的激进改写。输出就是同一段代码，只是更小，而不是对你意图的猜测。",
+    "f2Title": "两个方向都行",
+    "f2Text": "上线前压缩，想读懂压缩过的文件时再格式化。缩进用 2 个空格、4 个空格还是制表符，看你的项目。",
+    "f3Title": "不只是一个网页，还是一个 API",
+    "f3Text": "一次 POST 就能处理一个文件。不需要密钥、账号或签名——放进构建脚本就可以不用再管。",
+    "f4Title": "什么都不保留",
+    "f4Text": "你的代码只在请求期间留在内存里，之后即被丢弃。它不会写入磁盘，也绝不会进入任何日志。",
+    "faqTitle": "常见问题",
+    "docsCta": "阅读 API 文档",
+    "docsCtaHint": "端点、响应格式、错误码和速率限制。"
+  }
+}

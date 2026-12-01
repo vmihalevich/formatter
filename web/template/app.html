@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--SEO-->
+<!--THEME-INIT-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/backdrop.css">
+<link rel="stylesheet" href="/assets/chrome.css">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/editor.css">
+<script src="/assets/chrome.js" defer></script>
+<script src="/assets/editor.js" defer></script>
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<!--HEADER-->
+
+<main class="wrap main" id="main">
+
+  <!-- hero: a line and a sub-line, so the tool itself still starts above the
+       fold on a 900px viewport -->
+  <div class="hero">
+    <!-- the three file types, drawn in their own syntax colours; names of
+         languages, so nothing here is translated -->
+    <p class="hero-kicker" aria-hidden="true"><span class="kick kick-css">.css</span><span class="kick kick-js">.js</span><span class="kick kick-html">.html</span></p>
+    <h1 class="hero-title" data-i18n="app.h1">Minify and beautify CSS, JavaScript and HTML</h1>
+    <p class="hero-lead" data-i18n="app.lead">Paste code, drop a file, or open one — then minify it or turn a minified file back into something you can read.</p>
+  </div>
+
+  <div class="tool" data-tool>
+    <!-- Native radios: arrow keys, labels and grouping come free, and the page
+         still shows a usable state if app.js never runs. The sliding indicator
+         is the only part that needs script. -->
+    <div class="toolbar">
+      <fieldset class="control">
+        <legend class="control-label" data-i18n="app.language.label">Language</legend>
+        <div class="seg" data-seg data-lang-group>
+          <span class="seg-indicator" data-seg-indicator aria-hidden="true"></span>
+          <label class="seg-item"><input type="radio" name="lang" value="css" checked><span class="seg-text" data-i18n="app.language.css">CSS</span></label>
+          <label class="seg-item"><input type="radio" name="lang" value="js"><span class="seg-text" data-i18n="app.language.js">JavaScript</span></label>
+          <label class="seg-item"><input type="radio" name="lang" value="html"><span class="seg-text" data-i18n="app.language.html">HTML</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control">
+        <legend class="control-label" data-i18n="app.mode.label">What to do</legend>
+        <div class="seg" data-seg data-mode-group>
+          <span class="seg-indicator" data-seg-indicator aria-hidden="true"></span>
+          <label class="seg-item"><input type="radio" name="mode" value="minify" checked><span class="seg-text" data-i18n="app.mode.minify">Minify</span></label>
+          <label class="seg-item"><input type="radio" name="mode" value="beautify"><span class="seg-text" data-i18n="app.mode.beautify">Beautify</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control" data-indent-group hidden>
+        <legend class="control-label" data-i18n="app.indent.label">Indent</legend>
+        <div class="seg" data-seg>
+          <span class="seg-indicator" data-seg-indicator aria-hidden="true"></span>
+          <label class="seg-item"><input type="radio" name="indent" value="2" checked><span class="seg-text" data-i18n="app.indent.two">2 spaces</span></label>
+          <label class="seg-item"><input type="radio" name="indent" value="4"><span class="seg-text" data-i18n="app.indent.four">4 spaces</span></label>
+          <label class="seg-item"><input type="radio" name="indent" value="tab"><span class="seg-text" data-i18n="app.indent.tab">Tab</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="panes">
+      <section class="pane pane-in" aria-labelledby="input-label">
+        <div class="pane-head">
+          <span class="pane-name">
+            <span class="pane-dot" aria-hidden="true"></span>
+            <span class="pane-title" id="input-label" data-i18n="app.input.label">Input</span>
+            <span class="pane-ext" data-pane-ext="in" aria-hidden="true">.css</span>
+          </span>
+          <div class="pane-actions">
+            <button class="btn" type="button" data-open-file><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19.5V6.5a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2v1.2"/><path d="M4 19.5 6.6 12a2 2 0 0 1 1.9-1.4H20l-2.7 8.9H4z"/></svg><span data-i18n="app.input.file">Open file</span></button>
+            <button class="btn" type="button" data-clear><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg><span data-i18n="app.input.clear">Clear</span></button>
+          </div>
+        </div>
+        <div class="pane-body">
+          <textarea class="editor" id="input" wrap="off" spellcheck="false"
+                    autocomplete="off" autocapitalize="off" autocorrect="off"
+                    data-i18n-attr="placeholder:app.input.placeholder;data-plain-note:app.editor.plainNote;data-hidden-title:app.editor.hiddenTitle;data-hidden-note:app.editor.hiddenNote;data-hidden-show:app.editor.hiddenShow"
+                    data-plain-note="Syntax colours are off above 100 KB — the file is intact."
+                    data-hidden-title="Too big to show"
+                    data-hidden-note="The file is loaded and will be formatted as usual — only the preview is off, because drawing {n} lines would leave the page crawling."
+                    data-hidden-show="Show it anyway"
+                    placeholder="Paste your code here, or drop a file anywhere on the page."></textarea>
+        </div>
+      </section>
+
+      <!-- the one glyph that says these two boxes are one machine -->
+      <span class="flow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12h13M12.5 6.5l5.5 5.5-5.5 5.5"/></svg>
+      </span>
+
+      <section class="pane pane-out" aria-labelledby="output-label">
+        <div class="pane-head">
+          <span class="pane-name">
+            <span class="pane-dot" aria-hidden="true"></span>
+            <span class="pane-title" id="output-label" data-i18n="app.output.label">Output</span>
+            <span class="pane-ext" data-pane-ext="out" aria-hidden="true">.min.css</span>
+          </span>
+          <div class="pane-actions">
+            <button class="btn btn-copy" type="button" data-copy disabled
+                    data-i18n-attr="data-copied:app.output.copied"
+                    data-copied="Copied"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="i-idle"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g><path class="i-done" d="m5.5 12.5 4 4 9-9"/></svg><span data-copy-label data-i18n="app.output.copy">Copy</span></button>
+            <button class="btn" type="button" data-download disabled><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></svg><span data-i18n="app.output.download">Download</span></button>
+          </div>
+        </div>
+        <div class="pane-body">
+          <textarea class="editor" id="output" wrap="off" readonly spellcheck="false"
+                    data-i18n-attr="placeholder:app.output.placeholder;data-plain-note:app.editor.plainNote;data-hidden-title:app.editor.hiddenTitle;data-hidden-note:app.editor.hiddenNote;data-hidden-show:app.editor.hiddenShow"
+                    data-plain-note="Syntax colours are off above 100 KB — the file is intact."
+                    data-hidden-title="Too big to show"
+                    data-hidden-note="The file is loaded and will be formatted as usual — only the preview is off, because drawing {n} lines would leave the page crawling."
+                    data-hidden-show="Show it anyway"
+                    placeholder="The result appears here."></textarea>
+        </div>
+      </section>
+    </div>
+
+    <div class="actionbar">
+      <button class="btn-run" type="button" data-run
+              data-i18n-attr="data-run-minify:app.run.minify;data-run-beautify:app.run.beautify;data-run-busy:app.run.busy"
+              data-run-minify="Minify" data-run-beautify="Beautify" data-run-busy="Working…">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-run-label" data-i18n="app.run.minify">Minify</span>
+        <kbd class="btn-run-kbd" data-run-kbd aria-hidden="true">Ctrl ↵</kbd>
+      </button>
+
+      <div class="stats" data-stats hidden>
+        <p class="stats-headline">
+          <span class="stats-label" data-stat-delta-label
+                data-i18n="app.stats.saved"
+                data-i18n-attr="data-saved:app.stats.saved;data-grew:app.stats.grew"
+                data-saved="Saved" data-grew="Grew">Saved</span>
+          <span class="stats-pct" data-stat="pct"></span>
+          <span class="stats-bytes" data-stat="delta"></span>
+        </p>
+        <p class="meter" aria-hidden="true"><span class="meter-fill" data-meter></span></p>
+        <dl class="stats-grid">
+          <div class="stat"><dt data-i18n="app.stats.input">In</dt><dd data-stat="in"></dd></div>
+          <div class="stat"><dt data-i18n="app.stats.output">Out</dt><dd data-stat="out"></dd></div>
+          <div class="stat"><dt data-i18n="app.stats.time">Time</dt><dd data-stat="time"></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <p class="msg" role="alert" data-msg hidden>
+      <svg class="msg-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5.2M12 16.1v.1"/></svg>
+      <span data-msg-text></span>
+    </p>
+  </div>
+
+  <div class="toolnotes">
+    <p class="note note-privacy">
+      <svg class="note-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>
+      <span data-i18n="app.privacy">Nothing you paste is stored, and the code itself is never written to a log.</span>
+    </p>
+    <p class="quota" data-quota hidden><span class="quota-label" data-i18n="app.quota.label">Requests left</span> <span class="quota-value" data-quota-value></span></p>
+  </div>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <h2 class="section-title" id="about-title" data-i18n="home.aboutTitle">What this is</h2>
+    <div class="section-body prose">
+      <p data-i18n="home.about1">A CSS minifier, a JavaScript minifier and an HTML minifier in one page — and the same three in reverse, when you need to read a file that was already minified. Paste the code, drop a file on the page, or point a script at the API.</p>
+      <p data-i18n="home.about2">CSS and JavaScript minifiers are conservative: they drop the whitespace and comments that can go and keep what cannot, so a value like calc(100% + 5px) comes back intact. Everything, minifying and beautifying alike, runs on our server.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <h2 class="section-title" id="features-title" data-i18n="home.featuresTitle">Why this one</h2>
+    <ul class="section-body cards">
+      <li class="card">
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2l7 2.9v5.4c0 4.1-2.9 7.5-7 8.4-4.1-.9-7-4.3-7-8.4V6.1z"/><path d="M9.2 12.1l2 2 3.6-3.9"/></svg></span>
+        <h3 class="card-title" data-i18n="home.f1Title">Safe by default</h3>
+        <p class="card-text" data-i18n="home.f1Text">No aggressive rewriting to argue with afterwards. The output is the same code, smaller — not a guess at what you meant.</p>
+      </li>
+      <li class="card">
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 9h15M15 5.2 18.8 9 15 12.8M20 15H5m4-3.8L5.2 15 9 18.8"/></svg></span>
+        <h3 class="card-title" data-i18n="home.f2Title">Both directions</h3>
+        <p class="card-text" data-i18n="home.f2Text">Minify for production, beautify to read a minified file back. Two, four spaces or a tab, whichever your project uses.</p>
+      </li>
+      <li class="card">
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9.5 4.5H8a2 2 0 0 0-2 2V10l-2 2 2 2v3.5a2 2 0 0 0 2 2h1.5M14.5 4.5H16a2 2 0 0 1 2 2V10l2 2-2 2v3.5a2 2 0 0 1-2 2h-1.5"/></svg></span>
+        <h3 class="card-title" data-i18n="home.f3Title">An API, not only a page</h3>
+        <p class="card-text" data-i18n="home.f3Text">One POST formats a file. No key, no account, no signature — put it in a build script and forget about it.</p>
+      </li>
+      <li class="card">
+        <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.2 12S7.6 6.5 12 6.5c1.3 0 2.5.5 3.5 1.1M19.8 12s-3.4 5.5-7.8 5.5c-1.3 0-2.5-.5-3.5-1.1"/><path d="M10.4 10.4a2.3 2.3 0 0 0 3.2 3.2"/><path d="M4.6 19.4 19.4 4.6"/></svg></span>
+        <h3 class="card-title" data-i18n="home.f4Title">Nothing is kept</h3>
+        <p class="card-text" data-i18n="home.f4Text">Your code lives in memory for the length of the request and is dropped. It is not written to disk and never reaches a log.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- the five answers are the docs ones, already translated in twelve
+       languages; a second copy under home.* would only drift -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <h2 class="section-title" id="faq-title" data-i18n="home.faqTitle">Common questions</h2>
+    <div class="section-body faq">
+      <details class="faq-item">
+        <summary class="faq-q">
+          <h3 class="faq-qt" data-i18n="docs.faq.q1">Do I need a key?</h3>
+        </summary>
+        <p class="faq-a" data-i18n="docs.faq.a1">No. The service is open and limited by IP address instead.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">
+          <h3 class="faq-qt" data-i18n="docs.faq.q2">Is my code sent anywhere?</h3>
+        </summary>
+        <p class="faq-a" data-i18n="docs.faq.a2">Only to our own server. Everything is processed there, in memory, and the code is neither stored nor logged.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">
+          <h3 class="faq-qt" data-i18n="docs.faq.q3">Can I use it in a build script?</h3>
+        </summary>
+        <p class="faq-a" data-i18n="docs.faq.a3">Yes, that is what the raw endpoints are for. Keep within the limits.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">
+          <h3 class="faq-qt" data-i18n="docs.faq.q4">Why is my minified JavaScript renamed?</h3>
+        </summary>
+        <p class="faq-a" data-i18n="docs.faq.a4">The minifier shortens local variable names, which is safe and is where most of the saving comes from. Beautifying will not bring the original names back — nothing can.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">
+          <h3 class="faq-qt" data-i18n="docs.faq.q5">What is the largest file I can send?</h3>
+        </summary>
+        <p class="faq-a" data-i18n="docs.faq.a5">2 MB in one request. Larger files are refused with 413 rather than truncated.</p>
+      </details>
+    </div>
+  </section>
+
+  <div class="cta">
+    <p class="cta-code" aria-hidden="true"><span class="cta-verb">POST</span> /api/v1/minify/css<span class="cta-caret"></span></p>
+    <a class="cta-link" href="{{DOCS}}">
+      <span data-i18n="home.docsCta">Read the API documentation</span>
+      <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>
+    </a>
+    <p class="cta-hint" data-i18n="home.docsCtaHint">Endpoints, response shapes, error codes and the rate limits.</p>
+  </div>
+</main>
+
+<!--FOOTER-->
+
+<input type="file" hidden data-file accept=".css,.js,.mjs,.cjs,.jsx,.html,.htm,text/css,text/javascript,text/html">
+
+<div class="dropzone" data-dropzone hidden aria-hidden="true">
+  <span class="dropzone-card" data-i18n="app.input.drop">Drop the file to load it</span>
+</div>
+
+<!-- Strings app.js needs at runtime, localised by the build like any other
+     markup; the element itself is never shown. -->
+<div hidden data-strings
+     data-i18n-attr="data-err-empty:app.errors.empty;data-err-too-large:app.errors.tooLarge;data-err-rate-limited:app.errors.rateLimited;data-err-invalid:app.errors.invalid;data-err-network:app.errors.network;data-err-unknown:app.errors.unknown;data-quota-minute:app.quota.minute;data-quota-day:app.quota.day"
+     data-err-empty="There is nothing to work on yet — paste some code first."
+     data-err-too-large="That is over the 2 MB limit for a single request."
+     data-err-rate-limited="Rate limit reached. Try again in {seconds} s."
+     data-err-invalid="The code could not be parsed, so nothing was changed."
+     data-err-network="The request did not get through. Check the connection and try again."
+     data-err-unknown="Something went wrong on our side."
+     data-quota-minute="{n} this minute"
+     data-quota-day="{n} today"></div>
+</body>
+</html>

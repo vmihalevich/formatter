@@ -1,0 +1,240 @@
+{
+  "site": {
+    "name": "Formatter",
+    "tagline": "Minifikacja i formatowanie CSS, JavaScript i HTML",
+    "skip": "Przejdź do treści"
+  },
+  "meta": {
+    "app": {
+      "title": "Formatter — minifikacja i formatowanie CSS, JavaScript i HTML",
+      "description": "Wklej kod albo upuść plik i odbierz go zminifikowanego lub sformatowanego: CSS, JavaScript i HTML, w przeglądarce albo przez darmowe API. Bez konta, nic nie jest przechowywane."
+    },
+    "docs": {
+      "title": "Dokumentacja API — Formatter",
+      "description": "Jedno żądanie POST minifikuje lub formatuje CSS, JavaScript i HTML. Endpointy, postacie żądania, odpowiedzi w JSON i zwykłym tekstem, kody błędów i limity."
+    }
+  },
+  "nav": {
+    "app": "Formatter",
+    "docs": "API",
+    "docsLong": "Dokumentacja API"
+  },
+  "app": {
+    "lead": "Wklej kod, upuść plik albo go otwórz — a potem zminifikuj go lub przywróć zminifikowanemu plikowi czytelną postać.",
+    "language": {
+      "label": "Język",
+      "css": "CSS",
+      "js": "JavaScript",
+      "html": "HTML"
+    },
+    "mode": {
+      "label": "Co zrobić",
+      "minify": "Minifikuj",
+      "beautify": "Formatuj"
+    },
+    "indent": {
+      "label": "Wcięcie",
+      "two": "2 spacje",
+      "four": "4 spacje",
+      "tab": "Tabulator"
+    },
+    "input": {
+      "label": "Kod źródłowy",
+      "placeholder": "Wklej tutaj swój kod albo upuść plik w dowolnym miejscu strony.",
+      "file": "Otwórz plik",
+      "clear": "Wyczyść",
+      "drop": "Upuść plik, aby go wczytać"
+    },
+    "output": {
+      "label": "Wynik",
+      "placeholder": "Tutaj pojawi się wynik.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "download": "Pobierz"
+    },
+    "editor": {
+      "hiddenTitle": "Za duży na podgląd",
+      "hiddenNote": "Plik jest wczytany i zostanie sformatowany jak zwykle — wyłączony jest tylko podgląd: wierszy w pliku {n}, a rysowanie ich zauważalnie spowolniłoby stronę.",
+      "hiddenShow": "Pokaż mimo to",
+      "plainNote": "Powyżej 100 KB kolorowanie składni jest wyłączone — sam plik pozostaje nienaruszony."
+    },
+    "run": {
+      "minify": "Minifikuj",
+      "beautify": "Formatuj",
+      "busy": "Przetwarzanie…"
+    },
+    "stats": {
+      "input": "Przed",
+      "output": "Po",
+      "saved": "Oszczędność",
+      "grew": "Przyrost",
+      "time": "Czas"
+    },
+    "errors": {
+      "empty": "Nie ma jeszcze czego przetwarzać — najpierw wklej kod.",
+      "tooLarge": "To przekracza limit 2 MB na jedno żądanie.",
+      "rateLimited": "Limit żądań wyczerpany. Spróbuj ponownie za {seconds} s.",
+      "invalid": "Nie udało się sparsować kodu, więc nic nie zostało zmienione.",
+      "network": "Żądanie nie doszło. Sprawdź połączenie i spróbuj ponownie.",
+      "unknown": "Coś poszło nie tak po naszej stronie."
+    },
+    "quota": {
+      "label": "Pozostało żądań",
+      "minute": "{n} w tej minucie",
+      "day": "{n} dzisiaj"
+    },
+    "privacy": "Twój kod jest przetwarzany na naszym serwerze; nie jest ani przechowywany, ani zapisywany w logach.",
+    "h1": "Minifikacja i formatowanie CSS, JavaScript i HTML",
+    "kicker": "Za darmo, bez konta, nic nie jest przechowywane"
+  },
+  "theme": {
+    "label": "Motyw",
+    "system": "Systemowy",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
+  "lang": {
+    "label": "Język",
+    "switch": "Zmień język"
+  },
+  "footer": {
+    "docs": "Dokumentacja API",
+    "limits": "Limity",
+    "privacy": "Nic nie jest przechowywane"
+  },
+  "docs": {
+    "title": "Dokumentacja API",
+    "lead": "Jedno żądanie POST formatuje plik. Bez klucza, bez konta, bez podpisu — cały kontrakt to adres i treść żądania.",
+    "toc": "Na tej stronie",
+    "quickstart": {
+      "title": "Szybki start",
+      "lead": "Zminifikuj arkusz stylów i wypisz wynik:",
+      "note": "Zamień {css} na {js} albo {html}, a {minify} na {beautify} — działa każda kombinacja."
+    },
+    "endpoints": {
+      "title": "Endpointy",
+      "lead": "Adres bazowy to {base}. Wszystko poniżej to POST, o ile nie napisano inaczej.",
+      "colPath": "Ścieżka",
+      "colMethod": "Metoda",
+      "colPurpose": "Przeznaczenie",
+      "minify": "Minifikacja, odpowiedź JSON",
+      "minifyRaw": "Minifikacja, odpowiedź zwykłym tekstem",
+      "beautify": "Formatowanie, odpowiedź JSON",
+      "beautifyRaw": "Formatowanie, odpowiedź zwykłym tekstem",
+      "limits": "Ile zostało temu adresowi IP, bez zużywania żądania",
+      "health": "Sprawdzenie działania, nigdy nie limitowane",
+      "langNote": "{lang} to css, js albo html."
+    },
+    "request": {
+      "title": "Wysyłanie kodu",
+      "lead": "Każdy endpoint przyjmuje treść w trzech postaciach — wybierz tę, którą łatwiej złożyć twojemu klientowi.",
+      "formTitle": "Formularz urlencoded",
+      "formBody": "Pole {input}, {type}. Taką postać przyjmują zwyczajowo API minifikacji, więc istniejący skrypt zmienia tylko adres.",
+      "jsonTitle": "JSON",
+      "jsonBody": "{type} z łańcuchem znaków w polu {input}.",
+      "rawTitle": "Surowa treść",
+      "rawBody": "Dowolny inny content type: treścią jest sam kod. Wygodne przy {example}.",
+      "maxTitle": "Rozmiar",
+      "maxBody": "2 MB na żądanie. Wszystko większe wraca jako 413 i nie jest nawet czytane."
+    },
+    "params": {
+      "title": "Parametry zapytania",
+      "colName": "Nazwa",
+      "colValues": "Wartości",
+      "colMeaning": "Opis",
+      "indent": "Tylko przy formatowaniu: czym jest jeden poziom wcięcia."
+    },
+    "response": {
+      "title": "Odpowiedź",
+      "lead": "Udane wywołanie zwraca JSON:",
+      "colField": "Pole",
+      "colType": "Typ",
+      "colMeaning": "Opis",
+      "ok": "Przy powodzeniu zawsze true.",
+      "action": "minify albo beautify — o co poproszono.",
+      "language": "css, js albo html.",
+      "inputBytes": "Rozmiar tego, co wysłano, w bajtach.",
+      "outputBytes": "Rozmiar wyniku, w bajtach.",
+      "savedBytes": "Różnica; przy formatowaniu ujemna.",
+      "savedPercent": "Ta sama różnica w procentach, z jednym miejscem po przecinku.",
+      "durationMs": "Ile trwała praca, w milisekundach.",
+      "output": "Przetworzony kod."
+    },
+    "raw": {
+      "title": "Odpowiedzi zwykłym tekstem",
+      "body": "Dopisz {raw} do dowolnego endpointu formatowania, a treścią odpowiedzi będzie wyłącznie wynik, jako {type}. Nagłówki są te same. Przydatne, gdy wywołanie idzie z powłoki:"
+    },
+    "headers": {
+      "title": "Nagłówki odpowiedzi",
+      "colHeader": "Nagłówek",
+      "colMeaning": "Opis",
+      "duration": "Czas przetwarzania w milisekundach.",
+      "rateLimit": "Ile zostało w każdym oknie dla tego adresu IP.",
+      "retryAfter": "Przy 429: sekundy do otwarcia najciaśniejszego wyczerpanego okna."
+    },
+    "errors": {
+      "title": "Błędy",
+      "lead": "Każdy błąd to JSON o tym samym kształcie:",
+      "colStatus": "Kod",
+      "colTitle": "Pole title",
+      "colWhen": "Kiedy",
+      "e400": "Brak treści albo puste pole input.",
+      "e404": "Nie ma takiej ścieżki.",
+      "e405": "Do endpointu formatowania trafiło coś innego niż POST.",
+      "e413": "Treść przekracza 2 MB.",
+      "e415": "Język w ścieżce to nie css, js ani html.",
+      "e422": "Narzędzie formatujące odrzuciło źródło — zwykle to błąd składni — albo przetwarzanie trwało zbyt długo.",
+      "e429": "Jedno z okien limitu jest wyczerpane. Sprawdź Retry-After.",
+      "e500": "Wszystko inne."
+    },
+    "limits": {
+      "title": "Limity żądań",
+      "lead": "Na adres IP, pięć okien przesuwnych, wszystkie egzekwowane naraz. Żądanie musi zmieścić się we wszystkich pięciu.",
+      "colWindow": "Okno",
+      "colLimit": "Limit",
+      "second": "Na sekundę",
+      "minute": "Na minutę",
+      "hour": "Na godzinę",
+      "day": "Na dobę",
+      "month": "Na miesiąc",
+      "requests": "Żądań: {n}",
+      "persist": "Liczniki leżą w małej bazie na dysku, więc restart usługi nikomu nie daje nowej doby.",
+      "check": "{endpoint} pokazuje bieżący stan wszystkich pięciu okien, nie zużywając żadnego z nich.",
+      "onLimit": "Gdy okno jest wyczerpane, wraca 429 z nagłówkiem Retry-After podającym sekundy do otwarcia najciaśniejszego z nich. Nic nie jest kolejkowane."
+    },
+    "privacy": {
+      "title": "Co jest przechowywane",
+      "body": "Nic. Kod trafia na nasz serwer, jest trzymany w pamięci przez czas trwania żądania i odrzucany. Nie jest zapisywany na dysku i nigdy nie pojawia się w logach. W logach znajdują się tylko: skrócony skrót IP, język, akcja, liczba bajtów i czas trwania."
+    },
+    "faq": {
+      "title": "Pytania",
+      "q1": "Czy potrzebuję klucza?",
+      "a1": "Nie. Usługa jest otwarta, a limity liczone są po adresie IP.",
+      "q2": "Czy mój kod jest gdzieś wysyłany?",
+      "a2": "Tylko na nasz własny serwer. Całe przetwarzanie odbywa się tam, w pamięci; kod nie jest ani przechowywany, ani logowany.",
+      "q3": "Czy mogę użyć tego w skrypcie budowania?",
+      "a3": "Tak, po to są endpointy /raw. Trzymaj się limitów.",
+      "q4": "Dlaczego w zminifikowanym kodzie JavaScript zmieniły się nazwy?",
+      "a4": "Minifikator skraca nazwy zmiennych lokalnych — to bezpieczne i stąd bierze się większość oszczędności. Formatowanie nie przywróci oryginalnych nazw: nie przywróci ich już nic.",
+      "q5": "Jaki największy plik mogę wysłać?",
+      "a5": "2 MB w jednym żądaniu. Większe pliki są odrzucane z 413, a nie obcinane."
+    }
+  },
+  "home": {
+    "aboutTitle": "Czym to jest",
+    "about1": "Minifikator CSS, minifikator JavaScript i minifikator HTML na jednej stronie — i te same trzy w drugą stronę, gdy trzeba przeczytać plik, który już zminifikowano. Wklej kod, upuść plik na stronę albo skieruj na API swój skrypt.",
+    "about2": "Minifikatory CSS i JavaScript są ostrożne: usuwają białe znaki i komentarze, które można usunąć, a zachowują te, których nie można, więc wartość taka jak calc(100% + 5px) wraca nietknięta. Wszystko — i minifikacja, i formatowanie — działa na naszym serwerze.",
+    "featuresTitle": "Dlaczego ten",
+    "f1Title": "Bezpiecznie domyślnie",
+    "f1Text": "Żadnego agresywnego przepisywania, z którym trzeba by się potem spierać. Na wyjściu ten sam kod, tylko mniejszy — a nie zgadywanie, o co ci chodziło.",
+    "f2Title": "W obie strony",
+    "f2Text": "Zminifikuj na produkcję, sformatuj, aby przeczytać zminifikowany plik. Dwie spacje, cztery albo tabulator — jak przyjęto w twoim projekcie.",
+    "f3Title": "API, nie tylko strona",
+    "f3Text": "Jedno żądanie POST formatuje plik. Bez klucza, bez konta, bez podpisu — wstaw je do skryptu budowania i zapomnij.",
+    "f4Title": "Nic nie zostaje",
+    "f4Text": "Twój kod żyje w pamięci przez czas trwania żądania i znika. Nie jest zapisywany na dysk i nigdy nie trafia do logów.",
+    "faqTitle": "Częste pytania",
+    "docsCta": "Przeczytaj dokumentację API",
+    "docsCtaHint": "Endpointy, postacie odpowiedzi, kody błędów i limity żądań."
+  }
+}

@@ -1,0 +1,68 @@
+# Formatter
+
+> Minify and beautify CSS, JavaScript and HTML over HTTP. No account, no key,
+> no signature: an address and a body are the whole contract.
+
+The service lives at https://formatter.nextwell.top. One process serves the web
+tool and the API, so anything the page can do a request can do. Everything is
+processed on this server: the code is held in memory for the length of the
+request and dropped — never written to disk, never logged.
+
+## The two pages
+
+`/` is the tool, the half written for people: pick CSS, JavaScript or HTML, pick
+minify or beautify, pick an indent if beautifying, paste code or drop a file, run
+it, then copy or download the result. Under the tool the page explains itself —
+what the service is, four cards (conservative
+output, both directions, an API and not only a page, nothing kept), five common
+questions, and a link to the documentation.
+
+`/docs/` is the same API written for people. This file and `llms-full.txt` are
+its machine-readable half; `llms-full.txt` is the complete contract, and nothing
+about the API is documented anywhere else.
+
+Twelve languages — `en ru tr pl it es fr de uk zh ja ko` — English at the
+root, the rest under `/{lang}/`. All 24 URLs are in
+https://formatter.nextwell.top/sitemap.xml.
+
+## Endpoints
+
+Base address `https://formatter.nextwell.top/api/v1`. `{lang}` is `css`, `js` or
+`html`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/minify/{lang}` | Minify, JSON response |
+| POST | `/api/v1/minify/{lang}/raw` | Minify, plain-text response |
+| POST | `/api/v1/beautify/{lang}` | Beautify, JSON response |
+| POST | `/api/v1/beautify/{lang}/raw` | Beautify, plain-text response |
+| GET | `/api/v1/limits` | What this IP has left, without spending a request |
+| GET | `/api/v1/health` | Liveness, never rate limited |
+
+Three body shapes work on every POST: form-encoded with an `input` field (the
+shape minifier APIs conventionally take), JSON with an `input` string, or any
+other content type, in which case the raw body is the code. One optional query
+parameter: `indent` (`2`, `4`, `tab`, beautify only).
+
+```
+curl --data-urlencode 'input=p { color : red }' \
+  https://formatter.nextwell.top/api/v1/minify/css/raw
+```
+
+JSON replies carry `ok`, `action`, `language`, `input_bytes`,
+`output_bytes`, `saved_bytes`, `saved_percent`, `duration_ms` and `output`.
+Errors — on both the JSON and the raw form — come back as
+`{"errors":[{"status":429,"title":"Too many requests","detail":"…"}]}`.
+
+## Limits
+
+2 MB of code per request; anything larger is refused with 413. Per IP address,
+five rolling windows are enforced together: 2 per second, 50 per minute, 500 per
+hour, 1000 per day, 10000 per month. A spent window answers 429 with
+`Retry-After`. Nothing is queued.
+
+## More
+
+- Full API documentation: https://formatter.nextwell.top/llms-full.txt
+- The same for people: https://formatter.nextwell.top/docs/
+- The tool itself: https://formatter.nextwell.top/

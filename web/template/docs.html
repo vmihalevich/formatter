@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--SEO-->
+<!--THEME-INIT-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/backdrop.css">
+<link rel="stylesheet" href="/assets/chrome.css">
+<link rel="stylesheet" href="/assets/docs.css">
+<script src="/assets/chrome.js" defer></script>
+</head>
+<body>
+<!--HEADER-->
+
+<main id="main" class="docs" tabindex="-1">
+
+  <header class="docs-head">
+    <code class="eyebrow">/api/v1</code>
+    <h1 data-i18n="docs.title">API documentation</h1>
+    <p class="lead" data-i18n="docs.lead">One POST request formats a file. No key, no account, no signature — the address and a body are the whole contract.</p>
+  </header>
+
+  <nav class="toc" aria-labelledby="toc-title">
+    <details class="toc-box" open>
+      <summary class="toc-title" id="toc-title" data-i18n="docs.toc">On this page</summary>
+      <ol class="toc-list">
+        <li><a href="#quick-start" data-i18n="docs.quickstart.title">Quick start</a></li>
+        <li><a href="#endpoints" data-i18n="docs.endpoints.title">Endpoints</a></li>
+        <li><a href="#request" data-i18n="docs.request.title">Sending the code</a></li>
+        <li><a href="#parameters" data-i18n="docs.params.title">Query parameters</a></li>
+        <li><a href="#response" data-i18n="docs.response.title">The response</a></li>
+        <li><a href="#raw" data-i18n="docs.raw.title">Plain-text responses</a></li>
+        <li><a href="#headers" data-i18n="docs.headers.title">Response headers</a></li>
+        <li><a href="#errors" data-i18n="docs.errors.title">Errors</a></li>
+        <li><a href="#limits" data-i18n="docs.limits.title">Rate limits</a></li>
+        <li><a href="#privacy" data-i18n="docs.privacy.title">What is kept</a></li>
+        <li><a href="#faq" data-i18n="docs.faq.title">Questions</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <div class="docs-content">
+
+    <!-- Quick start -->
+    <section class="sec" id="quick-start">
+      <h2><span data-i18n="docs.quickstart.title">Quick start</span><a class="h-anchor" href="#quick-start" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.quickstart.lead">Minify a stylesheet and print the result:</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.card { padding: 8px; margin: 0 auto; }'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/minify/css/raw</span>
+<span class="t-com"># .card{padding:8px;margin:0 auto}</span></code></pre>
+      </figure>
+      <p data-i18n="docs.quickstart.note" data-vars="css=css|js=js|html=html|minify=minify|beautify=beautify">Swap <code>css</code> for <code>js</code> or <code>html</code>, and <code>minify</code> for <code>beautify</code>. Every combination works.</p>
+    </section>
+
+    <!-- Endpoints -->
+    <section class="sec" id="endpoints">
+      <h2><span data-i18n="docs.endpoints.title">Endpoints</span><a class="h-anchor" href="#endpoints" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.endpoints.lead" data-vars="base=https://formatter.nextwell.top/api/v1">The base address is <code>https://formatter.nextwell.top/api/v1</code>. Everything below is a POST unless it says otherwise.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="docs.endpoints.colMethod">Method</th>
+              <th data-i18n="docs.endpoints.colPath">Path</th>
+              <th data-i18n="docs.endpoints.colPurpose">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="verb">POST</span></td><td><code>/api/v1/minify/{lang}</code></td><td data-i18n="docs.endpoints.minify">Minify, JSON response</td></tr>
+            <tr><td><span class="verb">POST</span></td><td><code>/api/v1/minify/{lang}/raw</code></td><td data-i18n="docs.endpoints.minifyRaw">Minify, plain-text response</td></tr>
+            <tr><td><span class="verb">POST</span></td><td><code>/api/v1/beautify/{lang}</code></td><td data-i18n="docs.endpoints.beautify">Beautify, JSON response</td></tr>
+            <tr><td><span class="verb">POST</span></td><td><code>/api/v1/beautify/{lang}/raw</code></td><td data-i18n="docs.endpoints.beautifyRaw">Beautify, plain-text response</td></tr>
+            <tr><td><span class="verb v-get">GET</span></td><td><code>/api/v1/limits</code></td><td data-i18n="docs.endpoints.limits">What this IP has left, without spending a request</td></tr>
+            <tr><td><span class="verb v-get">GET</span></td><td><code>/api/v1/health</code></td><td data-i18n="docs.endpoints.health">Liveness check, never rate limited</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" data-i18n="docs.endpoints.langNote" data-vars="lang={lang}"><code>{lang}</code> is one of css, js or html.</p>
+    </section>
+
+    <!-- Sending the code -->
+    <section class="sec" id="request">
+      <h2><span data-i18n="docs.request.title">Sending the code</span><a class="h-anchor" href="#request" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.request.lead">Three body shapes are accepted on every endpoint — pick whichever your client makes easy.</p>
+
+      <h3 data-i18n="docs.request.formTitle">Form encoded</h3>
+      <p data-i18n="docs.request.formBody" data-vars="input=input|type=application/x-www-form-urlencoded">An <code>input</code> field, <code>application/x-www-form-urlencoded</code>. This is the shape minifier APIs conventionally take, so an existing script only changes its address.</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=body{margin:0;padding:0}'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/beautify/css</span></code></pre>
+      </figure>
+
+      <h3 data-i18n="docs.request.jsonTitle">JSON</h3>
+      <p data-i18n="docs.request.jsonBody" data-vars="type=application/json|input=input"><code>application/json</code> with an <code>input</code> string.</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
+  <span class="t-att">-d</span> <span class="t-str">'{"input":"const a=1;const b=a+1;console.log(b)"}'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/beautify/js</span></code></pre>
+      </figure>
+
+      <h3 data-i18n="docs.request.rawTitle">Raw body</h3>
+      <p data-i18n="docs.request.rawBody" data-vars="example=curl --data-binary @file.css">Any other content type: the body is the code. Convenient for <code>curl --data-binary @file.css</code>.</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-binary</span> <span class="t-val">@style.css</span> \
+  <span class="t-att">-H</span> <span class="t-str">'Content-Type: text/css'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/minify/css</span></code></pre>
+      </figure>
+
+      <h3 data-i18n="docs.request.maxTitle">Size</h3>
+      <p data-i18n="docs.request.maxBody">2 MB per request. Anything larger comes back as 413 without being read.</p>
+    </section>
+
+    <!-- Query parameters -->
+    <section class="sec" id="parameters">
+      <h2><span data-i18n="docs.params.title">Query parameters</span><a class="h-anchor" href="#parameters" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="docs.params.colName">Name</th>
+              <th data-i18n="docs.params.colValues">Values</th>
+              <th data-i18n="docs.params.colMeaning">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>indent</code></td>
+              <td><code>2</code> <code>4</code> <code>tab</code></td>
+              <td data-i18n="docs.params.indent">Beautify only: what one level of indentation is.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.a{color:red}'</span> \
+  <span class="t-str">'https://formatter.nextwell.top/api/v1/beautify/css?indent=tab'</span></code></pre>
+      </figure>
+    </section>
+
+    <!-- The response -->
+    <section class="sec" id="response">
+      <h2><span data-i18n="docs.response.title">The response</span><a class="h-anchor" href="#response" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.response.lead">A successful call returns JSON:</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">JSON</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code class="l-json">{
+  <span class="t-prop">"ok"</span>: <span class="t-kw">true</span>,
+  <span class="t-prop">"action"</span>: <span class="t-str">"minify"</span>,
+  <span class="t-prop">"language"</span>: <span class="t-str">"css"</span>,
+  <span class="t-prop">"input_bytes"</span>: <span class="t-num">1024</span>,
+  <span class="t-prop">"output_bytes"</span>: <span class="t-num">640</span>,
+  <span class="t-prop">"saved_bytes"</span>: <span class="t-num">384</span>,
+  <span class="t-prop">"saved_percent"</span>: <span class="t-num">37.5</span>,
+  <span class="t-prop">"duration_ms"</span>: <span class="t-num">42</span>,
+  <span class="t-prop">"output"</span>: <span class="t-str">"p{color:red}"</span>
+}</code></pre>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="docs.response.colField">Field</th>
+              <th data-i18n="docs.response.colType">Type</th>
+              <th data-i18n="docs.response.colMeaning">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ok</code></td><td><code>boolean</code></td><td data-i18n="docs.response.ok">Always true on a success.</td></tr>
+            <tr><td><code>action</code></td><td><code>string</code></td><td data-i18n="docs.response.action">minify or beautify — what was asked for.</td></tr>
+            <tr><td><code>language</code></td><td><code>string</code></td><td data-i18n="docs.response.language">css, js or html.</td></tr>
+            <tr><td><code>input_bytes</code></td><td><code>number</code></td><td data-i18n="docs.response.inputBytes">Size of what was sent, in bytes.</td></tr>
+            <tr><td><code>output_bytes</code></td><td><code>number</code></td><td data-i18n="docs.response.outputBytes">Size of the result, in bytes.</td></tr>
+            <tr><td><code>saved_bytes</code></td><td><code>number</code></td><td data-i18n="docs.response.savedBytes">The difference; negative when beautifying.</td></tr>
+            <tr><td><code>saved_percent</code></td><td><code>number</code></td><td data-i18n="docs.response.savedPercent">The same difference as a percentage, one decimal.</td></tr>
+            <tr><td><code>duration_ms</code></td><td><code>number</code></td><td data-i18n="docs.response.durationMs">How long the work took, milliseconds.</td></tr>
+            <tr><td><code>output</code></td><td><code>string</code></td><td data-i18n="docs.response.output">The formatted code.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Plain-text responses -->
+    <section class="sec" id="raw">
+      <h2><span data-i18n="docs.raw.title">Plain-text responses</span><a class="h-anchor" href="#raw" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.raw.body" data-vars="raw=/raw|type=text/plain; charset=utf-8">Append <code>/raw</code> to any format endpoint and the body is the result and nothing else, as <code>text/plain; charset=utf-8</code>. The headers are the same. Useful when the caller is a shell:</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-s</span> <span class="t-att">--data-binary</span> <span class="t-val">@app.js</span> \
+  <span class="t-att">-H</span> <span class="t-str">'Content-Type: text/javascript'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/minify/js/raw</span> <span class="t-kw">&gt;</span> <span class="t-val">app.min.js</span></code></pre>
+      </figure>
+    </section>
+
+    <!-- Response headers -->
+    <section class="sec" id="headers">
+      <h2><span data-i18n="docs.headers.title">Response headers</span><a class="h-anchor" href="#headers" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="docs.headers.colHeader">Header</th>
+              <th data-i18n="docs.headers.colMeaning">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>X-Formatter-Duration</code></td><td data-i18n="docs.headers.duration">Processing time in milliseconds.</td></tr>
+            <tr><td><code>X-RateLimit-Remaining-Second</code> … <code>-Month</code></td><td data-i18n="docs.headers.rateLimit">What is left in each window for this IP.</td></tr>
+            <tr><td><code>Retry-After</code></td><td data-i18n="docs.headers.retryAfter">On a 429: seconds until the tightest spent window reopens.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-s</span> <span class="t-att">-D</span> <span class="t-val">-</span> <span class="t-att">-o</span> <span class="t-val">/dev/null</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.a{color:red}'</span> \
+  <span class="t-val">https://formatter.nextwell.top/api/v1/minify/css</span></code></pre>
+      </figure>
+    </section>
+
+    <!-- Errors -->
+    <section class="sec" id="errors">
+      <h2><span data-i18n="docs.errors.title">Errors</span><a class="h-anchor" href="#errors" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.errors.lead">Every error is JSON in the same shape:</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">JSON</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code class="l-json">{
+  <span class="t-prop">"errors"</span>: [
+    { <span class="t-prop">"status"</span>: <span class="t-num">429</span>, <span class="t-prop">"title"</span>: <span class="t-str">"Too many requests"</span>, <span class="t-prop">"detail"</span>: <span class="t-str">"…"</span> }
+  ]
+}</code></pre>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="docs.errors.colStatus">Status</th>
+              <th data-i18n="docs.errors.colTitle">Title</th>
+              <th data-i18n="docs.errors.colWhen">When</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="s-4xx">400</span></td><td><code>Missing input</code> <code>Bad request</code></td><td data-i18n="docs.errors.e400">No body, or an empty input field.</td></tr>
+            <tr><td><span class="s-4xx">404</span></td><td><code>Not found</code></td><td data-i18n="docs.errors.e404">No such path.</td></tr>
+            <tr><td><span class="s-4xx">405</span></td><td><code>Method not allowed</code></td><td data-i18n="docs.errors.e405">A format endpoint was called with something other than POST.</td></tr>
+            <tr><td><span class="s-4xx">413</span></td><td><code>Payload too large</code></td><td data-i18n="docs.errors.e413">The body is over 2 MB.</td></tr>
+            <tr><td><span class="s-4xx">415</span></td><td><code>Unsupported language</code></td><td data-i18n="docs.errors.e415">The language in the path is not css, js or html.</td></tr>
+            <tr><td><span class="s-4xx">422</span></td><td><code>Malformed input</code></td><td data-i18n="docs.errors.e422">The formatter refused the source — usually a syntax error — or took too long to process it.</td></tr>
+            <tr><td><span class="s-4xx">429</span></td><td><code>Too many requests</code></td><td data-i18n="docs.errors.e429">One of the rate-limit windows is spent. Read Retry-After.</td></tr>
+            <tr><td><span class="s-5xx">500</span></td><td><code>Internal error</code></td><td data-i18n="docs.errors.e500">Anything else.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rate limits -->
+    <section class="sec" id="limits">
+      <h2><span data-i18n="docs.limits.title">Rate limits</span><a class="h-anchor" href="#limits" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.limits.lead">Per IP address, five rolling windows, all enforced at once. A request has to fit in all five.</p>
+      <div class="table-wrap">
+        <table class="t-limits">
+          <thead>
+            <tr>
+              <th data-i18n="docs.limits.colWindow">Window</th>
+              <th data-i18n="docs.limits.colLimit">Limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="docs.limits.second">Per second</td><td data-i18n="docs.limits.requests" data-vars="n=2" data-vars-plain>2 requests</td></tr>
+            <tr><td data-i18n="docs.limits.minute">Per minute</td><td data-i18n="docs.limits.requests" data-vars="n=50" data-vars-plain>50 requests</td></tr>
+            <tr><td data-i18n="docs.limits.hour">Per hour</td><td data-i18n="docs.limits.requests" data-vars="n=500" data-vars-plain>500 requests</td></tr>
+            <tr><td data-i18n="docs.limits.day">Per day</td><td data-i18n="docs.limits.requests" data-vars="n=1000" data-vars-plain>1000 requests</td></tr>
+            <tr><td data-i18n="docs.limits.month">Per month</td><td data-i18n="docs.limits.requests" data-vars="n=10000" data-vars-plain>10000 requests</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="docs.limits.onLimit">When a window is spent the answer is 429 with a Retry-After header giving the seconds until the tightest one reopens. Nothing is queued.</p>
+      <p data-i18n="docs.limits.persist">The counters live in a small database on disk, so restarting the service does not hand anyone a fresh day.</p>
+      <p data-i18n="docs.limits.check" data-vars="endpoint=GET /api/v1/limits"><code>GET /api/v1/limits</code> reports the current state of all five windows without spending one.</p>
+      <figure class="code">
+        <figcaption class="code-bar">
+          <span class="code-lang">curl</span>
+          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+        </figcaption>
+        <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-val">https://formatter.nextwell.top/api/v1/limits</span></code></pre>
+      </figure>
+    </section>
+
+    <!-- What is kept -->
+    <section class="sec" id="privacy">
+      <h2><span data-i18n="docs.privacy.title">What is kept</span><a class="h-anchor" href="#privacy" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <p data-i18n="docs.privacy.body">Nothing. Your code is sent to our server, held in memory for the length of the request and dropped. It is not written to disk and never appears in a log. What the logs do carry: a truncated hash of the IP, the language, the action, the byte count and the duration.</p>
+    </section>
+
+    <!-- Questions — the SEO module points a FAQPage at this section -->
+    <section class="sec faq" id="faq">
+      <h2><span data-i18n="docs.faq.title">Questions</span><a class="h-anchor" href="#faq" data-copy="href" aria-hidden="true" tabindex="-1">#</a></h2>
+      <!-- the accordion the tool page uses: <details>, so it opens with the
+           keyboard and without JavaScript -->
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-q">
+            <h3 class="faq-qt" id="faq-q1" data-i18n="docs.faq.q1">Do I need a key?</h3>
+          </summary>
+          <p class="faq-a" data-i18n="docs.faq.a1">No. The service is open and limited by IP address instead.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            <h3 class="faq-qt" id="faq-q2" data-i18n="docs.faq.q2">Is my code sent anywhere?</h3>
+          </summary>
+          <p class="faq-a" data-i18n="docs.faq.a2">Only to our own server. Everything is processed there, in memory, and the code is neither stored nor logged.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            <h3 class="faq-qt" id="faq-q3" data-i18n="docs.faq.q3">Can I use it in a build script?</h3>
+          </summary>
+          <p class="faq-a" data-i18n="docs.faq.a3">Yes, that is what the raw endpoints are for. Keep within the limits.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            <h3 class="faq-qt" id="faq-q4" data-i18n="docs.faq.q4">Why is my minified JavaScript renamed?</h3>
+          </summary>
+          <p class="faq-a" data-i18n="docs.faq.a4">The minifier shortens local variable names, which is safe and is where most of the saving comes from. Beautifying will not bring the original names back — nothing can.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            <h3 class="faq-qt" id="faq-q5" data-i18n="docs.faq.q5">What is the largest file I can send?</h3>
+          </summary>
+          <p class="faq-a" data-i18n="docs.faq.a5">2 MB in one request. Larger files are refused with 413 rather than truncated.</p>
+        </details>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!--FOOTER-->
+
+<script>
+(function () {
+  function done(b) { b.classList.add('is-done'); setTimeout(function () { b.classList.remove('is-done'); }, 1400); }
+  function legacy(text, b) {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(b); } catch (e) { /* no clipboard here */ }
+    t.remove();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy]');
+    if (!b) return;
+    var text;
+    if (b.dataset.copy === 'href') text = new URL(b.getAttribute('href'), location.href).href;
+    else {
+      // the shell prompt is scenery - it never reaches the clipboard
+      var pre = b.closest('.code').querySelector('pre').cloneNode(true);
+      pre.querySelectorAll('.t-pr').forEach(function (n) { n.remove(); });
+      text = pre.textContent;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(b); }, function () { legacy(text, b); });
+    else legacy(text, b);
+  });
+  // the sticky table head, the rail and the anchor landings all hang off the
+  // header's real height - measure it rather than trust the two-value fallback
+  var head = document.querySelector('.site-head');
+  if (head) {
+    // the rect, not offsetHeight: the border can land on a fraction of a pixel,
+    // and a rounded-up number leaves a hairline of table showing through
+    var headH = function () { document.documentElement.style.setProperty('--head-h', head.getBoundingClientRect().height + 'px'); };
+    headH();
+    if (window.ResizeObserver) new ResizeObserver(headH).observe(head);
+    else addEventListener('resize', headH);
+  }
+  // the contents start folded on a phone, open on the rail-wide screens
+  if (!matchMedia('(min-width: 62rem)').matches) document.querySelector('.toc-box').open = false;
+  // {name} left in a translated string -> the value the element declares in data-vars
+  document.querySelectorAll('[data-vars]').forEach(function (el) {
+    var v = {}, plain = el.hasAttribute('data-vars-plain');
+    el.dataset.vars.split('|').forEach(function (p) { v[p.slice(0, p.indexOf('='))] = p.slice(p.indexOf('=') + 1); });
+    var parts = el.textContent.split(/\{(\w+)\}/);
+    if (parts.length < 2) return;
+    el.textContent = parts[0];
+    for (var i = 1; i < parts.length; i += 2) {
+      var val = v[parts[i]] === undefined ? parts[i] : v[parts[i]];
+      el.append(plain ? val : Object.assign(document.createElement('code'), { textContent: val }), parts[i + 1]);
+    }
+  });
+  // the rail marks the section being read and slides its bar to it
+  var list = document.querySelector('.toc-list');
+  var links = [].slice.call(list.querySelectorAll('a'));
+  var secs = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  var open = [];
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { open[secs.indexOf(en.target)] = en.isIntersecting; });
+      var i = open.indexOf(true);
+      if (i < 0) return;
+      links.forEach(function (a, k) { a.classList.toggle('is-here', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      list.style.setProperty('--m-y', links[i].offsetTop + 'px');
+      list.style.setProperty('--m-h', links[i].offsetHeight + 'px');
+    }, { rootMargin: '0px 0px -45% 0px' });
+    secs.forEach(function (s) { if (s) io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

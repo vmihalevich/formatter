@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Formatter">
+  <title>Formatter</title>
+  <!-- The favicon mark at installable size. The glyph stays inside the central
+       80% so a maskable crop cannot clip it. -->
+  <style>
+    .tile { fill: #4f46e5; }
+    .mark { stroke: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #8b7cff; }
+      .mark { stroke: #0f0f12; }
+    }
+  </style>
+  <rect class="tile" width="512" height="512" rx="112" fill="#4f46e5"/>
+  <g class="mark" fill="none" stroke="#ffffff" stroke-width="51.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 160 200 256 104 352"/>
+    <path d="M408 160 312 256 408 352"/>
+  </g>
+</svg>

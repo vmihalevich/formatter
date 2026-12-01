@@ -1,0 +1,601 @@
+/* Documentation page — the reading layout: the contents rail, prose rhythm,
+   tables, code samples and their syntax colours.
+   Every colour comes from tokens.css, the --syn-* syntax palette included: the
+   code samples on this page are highlighted by hand, so they read in the same
+   colours the editor on the tool page uses. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* The one number every sticky thing on this page agrees on: the height of
+   .site-head — 64px of content plus its 1px rule, 58 + 1 once chrome.css
+   shrinks the bar under 640px. The inline script replaces it with the measured
+   height, so these two values are the no-JS floor, not the source of truth. */
+:root { --head-h: 65px; }
+
+@media (max-width: 640px) {
+  :root { --head-h: 59px; }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* chrome.css guesses 5rem; an anchor should land just clear of the real bar */
+  scroll-padding-top: calc(var(--head-h) + var(--space-3));
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* The header, the footer and the language menu are dressed by chrome.css,
+   which both pages load before this file. */
+
+/* ---------- page frame ---------- */
+
+.docs {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) calc(var(--space-6) * 2);
+  outline: none;
+  overflow-wrap: break-word;
+}
+
+.docs-head { margin-bottom: var(--space-6); }
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.docs-head h1 {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--fg-dim);
+  font-size: 1.0625rem;
+}
+
+.docs-content {
+  min-width: 0;
+  max-width: 74ch;
+  counter-reset: sec;
+}
+
+/* ---------- contents ---------- */
+
+.toc { margin-bottom: var(--space-6); }
+
+.toc-box {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+
+.toc-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+.toc-title::-webkit-details-marker { display: none; }
+
+/* Chevron: down when folded, up when open. */
+.toc-title::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+
+.toc-box[open] .toc-title::after { transform: translateY(1px) rotate(-135deg); }
+
+.toc-list {
+  position: relative;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.toc-list li { counter-increment: toc; }
+
+/* Flex, not an indent: the number is its own column, so a title that wraps
+   lines up under itself rather than under its number. */
+.toc-list a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 6px 0 6px var(--space-3);
+  color: var(--fg-dim);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.toc-list a::before {
+  content: counter(toc, decimal-leading-zero);
+  flex: none;
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-list a:hover { color: var(--fg); }
+.toc-list a.is-here { color: var(--fg); }
+.toc-list a.is-here::before { color: var(--accent); }
+
+/* ---------- sections ---------- */
+
+.sec {
+  counter-increment: sec;
+  margin-top: calc(var(--space-6) * 2);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.sec h2 {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.375rem, 3.6vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The numeral repeats the contents rail, so a reader always knows which of the
+   twelve they are in. */
+.sec h2::before {
+  content: counter(sec, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.sec h3 {
+  margin: var(--space-6) 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--line-strong);
+  font-size: 1rem;
+  letter-spacing: -0.005em;
+}
+
+.sec p {
+  margin: 0 0 var(--space-4);
+  max-width: 68ch;
+}
+
+.note { color: var(--fg-dim); font-size: 0.9375rem; }
+
+/* Heading anchor: links the section and copies the address */
+
+.h-anchor {
+  margin-left: 0.4em;
+  color: var(--fg-faint);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.sec h2:hover .h-anchor { opacity: 1; }
+.h-anchor:hover { color: var(--accent); }
+.h-anchor.is-done { color: var(--ok); opacity: 1; }
+
+@media (hover: none) {
+  .h-anchor { opacity: 0.4; }
+}
+
+/* ---------- inline code ---------- */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+p code,
+td code,
+li code {
+  padding: 0.1em 0.34em;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* ---------- code samples ---------- */
+
+.code {
+  margin: 0 0 var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  overflow: hidden; /* keeps the rounded corners over a scrolling <pre> */
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--line);
+}
+
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  color: var(--syn-plain);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.code pre code {
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* The copy button sits in the bar, never over the code. */
+.code-copy {
+  flex: none;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--fg-dim);
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.code-copy:hover { color: var(--fg); border-color: var(--line-strong); }
+.code-copy .c-done { display: none; }
+.code-copy.is-done { color: var(--ok); border-color: var(--ok); }
+.code-copy.is-done .c-idle { display: none; }
+.code-copy.is-done .c-done { display: inline; }
+
+/* Syntax colours. The shell prompt is scenery: it cannot be selected, and the
+   copy button drops it before the text reaches the clipboard. */
+.t-pr {
+  color: var(--syn-punct);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.t-com { color: var(--syn-comment); }
+.t-str { color: var(--syn-string); }
+.t-num { color: var(--syn-number); }
+.t-kw { color: var(--syn-keyword); }
+.t-fn { color: var(--syn-name); font-weight: 600; }
+.t-prop { color: var(--syn-prop); }
+.t-att { color: var(--syn-attr); }
+.t-val { color: var(--syn-value); }
+
+/* JSON is mostly punctuation, so punctuation is the base colour here and only
+   the rest is marked up. */
+.l-json { color: var(--syn-punct); }
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+  margin: 0 0 var(--space-5);
+  overflow-x: clip; /* clip, not auto: a scroll container would kill sticky <th> */
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Sticky against the site header, so a long table keeps its column names. The
+   offset is the header's measured height: the two meet, with no strip of
+   scrolling table between them. The background is an opaque token and the
+   z-index is above the cells, so a row passing under never shows through. */
+th {
+  position: sticky;
+  top: var(--head-h);
+  z-index: 2;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  background: var(--bg-sunken);
+  border-bottom-color: var(--line-strong);
+}
+
+tbody tr { transition: background var(--dur-fast) var(--ease-out); }
+tbody tr:hover { background: var(--bg-sunken); }
+tbody tr:last-child td { border-bottom: 0; }
+td:last-child { color: var(--fg-dim); }
+td code { font-size: 0.8125rem; }
+td:first-child { white-space: nowrap; }
+
+/* Method and status chips: one glance separates a row from its neighbours. */
+.verb,
+.s-4xx,
+.s-5xx {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-sunken);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.verb { color: var(--accent); background: var(--accent-soft); }
+.v-get { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, transparent); }
+.s-4xx { color: var(--warn); background: color-mix(in oklab, var(--warn) 16%, transparent); }
+.s-5xx { color: var(--err); background: color-mix(in oklab, var(--err) 16%, transparent); }
+
+/* The five windows read as numbers, not as sentences in cells. */
+.t-limits td:first-child { color: var(--fg-dim); }
+
+.t-limits td:last-child {
+  text-align: right;
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- questions ---------- */
+
+/* The same accordion the tool page uses, down to the class names: <details>
+   rather than script, so a question opens with the keyboard, survives with no
+   JavaScript and stays findable by the browser's own in-page search.
+   One column across the measure the paragraphs use. */
+.faq-list { max-width: 68ch; }
+
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item:first-child { border-top: 0; }
+
+.faq-q {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-q::-webkit-details-marker { display: none; }
+
+/* The section dresses its h3 with a rule and an indent; a question inside a
+   summary wants neither. */
+.faq-item .faq-qt {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.faq-q::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-bottom: 3px;
+  border-right: 1.5px solid var(--fg-faint);
+  border-bottom: 1.5px solid var(--fg-faint);
+  transform: rotate(45deg);
+}
+
+.faq-item[open] .faq-q::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+
+.faq-q:hover .faq-qt { color: var(--accent); }
+
+.faq-a {
+  margin: 0 0 var(--space-4);
+  max-width: 68ch;
+  color: var(--fg-dim);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-q::after { transition: transform var(--dur-mid) var(--ease-out); }
+  .faq-item[open] .faq-a { animation: faq-in var(--dur-mid) var(--ease-out) both; }
+}
+
+@keyframes faq-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- phone: every table row becomes a card ---------- */
+
+@media (max-width: 40rem) {
+  /* A card per row beats a horizontal scrollbar. The display change costs the
+     table its ARIA role, which is why each row has to read on its own: the
+     method, the path, then the sentence that explains them. */
+  .table-wrap {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    overflow-x: visible;
+  }
+
+  table, tbody, tr, td { display: block; }
+  thead { display: none; }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  tr + tr { margin-top: var(--space-2); }
+  tbody tr:hover { background: var(--bg-raised); }
+
+  td {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  td:last-child { flex: 1 0 100%; font-size: 0.9375rem; }
+
+  .t-limits tr { flex-wrap: nowrap; justify-content: space-between; }
+  .t-limits td:last-child { flex: 0 0 auto; }
+
+  /* A long address may break rather than push the page sideways. */
+  p code, li code { white-space: normal; overflow-wrap: anywhere; }
+
+  .sec h3 { margin-top: var(--space-5); }
+}
+
+/* ---------- wide: the contents becomes a rail ---------- */
+
+@media (min-width: 62rem) {
+  .docs {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 0 var(--space-6);
+    align-items: start;
+    padding-inline: var(--space-5);
+  }
+
+  .docs-head {
+    grid-column: 1 / -1;
+    margin-bottom: calc(var(--space-6) * 1.5);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .docs-head h1 { font-size: 2.75rem; }
+  .lead { font-size: 1.125rem; }
+
+  /* Clears the same measured header, with a little air above the first link;
+     the rail scrolls on its own if the viewport is too short for twelve. */
+  .toc {
+    position: sticky;
+    top: calc(var(--head-h) + var(--space-4));
+    margin-bottom: 0;
+    max-height: calc(100vh - var(--head-h) - var(--space-5) * 2);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .toc-box { background: transparent; border: 0; padding: 0; }
+
+  .toc-list {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line);
+  }
+
+  /* The marker the inline script moves: one bar that slides between sections. */
+  .toc-list::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: var(--m-h, 0);
+    border-radius: 2px;
+    background: var(--accent);
+    transform: translateY(var(--m-y, 0));
+    transition: transform var(--dur-mid) var(--ease-out),
+                height var(--dur-mid) var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after { transition-duration: 0.01ms !important; }
+}

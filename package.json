@@ -1,0 +1,21 @@
+{
+  "name": "formatter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minify and beautify CSS, JavaScript and HTML over HTTP — everything runs on this server.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-syntax.mjs && node scripts/check-locales.mjs && node test/smoke.mjs"
+  },
+  "dependencies": {
+    "clean-css": "^5.3.3",
+    "html-minifier-terser": "^7.2.0",
+    "js-beautify": "^1.15.1",
+    "terser": "^5.36.0"
+  }
+}

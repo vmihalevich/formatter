@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Formatter — minify and beautify CSS, JavaScript and HTML">
+  <title>Formatter — minify and beautify CSS, JavaScript and HTML</title>
+  <!-- Social card, 1200x630. Fixed dark palette from web/assets/tokens.css: a
+       preview image cannot follow the reader's theme, and the dark card sits
+       well on both. -->
+  <rect width="1200" height="630" fill="#0f0f12"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#8b7cff"/>
+
+  <!-- Lines of code, getting shorter. -->
+  <g fill="#26262d">
+    <rect x="804" y="266" width="300" height="14" rx="7" fill="#35353f"/>
+    <rect x="904" y="316" width="200" height="14" rx="7"/>
+    <rect x="984" y="366" width="120" height="14" rx="7"/>
+  </g>
+
+  <!-- The mark. -->
+  <rect x="96" y="96" width="132" height="132" rx="29" fill="#8b7cff"/>
+  <g fill="none" stroke="#0f0f12" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M122.8 137.3 147.6 162 122.8 186.8"/>
+    <path d="M201.2 137.3 176.4 162 201.2 186.8"/>
+  </g>
+
+  <g font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+    <text x="96" y="352" fill="#f2f2f5" font-size="100" font-weight="700" letter-spacing="-3">Formatter</text>
+    <text x="96" y="428" fill="#a6a6b0" font-size="38">Minify and beautify CSS, JavaScript and HTML</text>
+  </g>
+  <text x="96" y="534" fill="#8b7cff" font-size="30"
+        font-family="ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace">formatter.nextwell.top</text>
+</svg>

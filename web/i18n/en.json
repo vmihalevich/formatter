@@ -1,0 +1,240 @@
+{
+  "site": {
+    "name": "Formatter",
+    "tagline": "Minify and beautify CSS, JavaScript and HTML",
+    "skip": "Skip to content"
+  },
+  "meta": {
+    "app": {
+      "title": "Formatter — minify and beautify CSS, JavaScript and HTML",
+      "description": "Paste code or drop a file and get it minified or beautified: CSS, JavaScript and HTML, in the browser or over a free API. No account, nothing stored."
+    },
+    "docs": {
+      "title": "API documentation — Formatter",
+      "description": "One POST request minifies or beautifies CSS, JavaScript and HTML. Endpoints, request shapes, JSON and raw responses, error codes and rate limits."
+    }
+  },
+  "nav": {
+    "app": "Formatter",
+    "docs": "API",
+    "docsLong": "API documentation"
+  },
+  "app": {
+    "lead": "Paste code, drop a file, or open one — then minify it or turn a minified file back into something you can read.",
+    "language": {
+      "label": "Language",
+      "css": "CSS",
+      "js": "JavaScript",
+      "html": "HTML"
+    },
+    "mode": {
+      "label": "What to do",
+      "minify": "Minify",
+      "beautify": "Beautify"
+    },
+    "indent": {
+      "label": "Indent",
+      "two": "2 spaces",
+      "four": "4 spaces",
+      "tab": "Tab"
+    },
+    "input": {
+      "label": "Input",
+      "placeholder": "Paste your code here, or drop a file anywhere on the page.",
+      "file": "Open file",
+      "clear": "Clear",
+      "drop": "Drop the file to load it"
+    },
+    "output": {
+      "label": "Output",
+      "placeholder": "The result appears here.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download"
+    },
+    "editor": {
+      "hiddenTitle": "Too big to show",
+      "hiddenNote": "The file is loaded and will be formatted as usual — only the preview is off, because drawing {n} lines would leave the page crawling.",
+      "hiddenShow": "Show it anyway",
+      "plainNote": "Syntax colours are off above 100 KB — the file is intact."
+    },
+    "run": {
+      "minify": "Minify",
+      "beautify": "Beautify",
+      "busy": "Working…"
+    },
+    "stats": {
+      "input": "In",
+      "output": "Out",
+      "saved": "Saved",
+      "grew": "Grew",
+      "time": "Time"
+    },
+    "errors": {
+      "empty": "There is nothing to work on yet — paste some code first.",
+      "tooLarge": "That is over the 2 MB limit for a single request.",
+      "rateLimited": "Rate limit reached. Try again in {seconds} s.",
+      "invalid": "The code could not be parsed, so nothing was changed.",
+      "network": "The request did not get through. Check the connection and try again.",
+      "unknown": "Something went wrong on our side."
+    },
+    "quota": {
+      "label": "Requests left",
+      "minute": "{n} this minute",
+      "day": "{n} today"
+    },
+    "privacy": "Your code is processed on our server and is neither stored nor written to a log.",
+    "h1": "Minify and beautify CSS, JavaScript and HTML",
+    "kicker": "Free, no account, nothing stored"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "lang": {
+    "label": "Language",
+    "switch": "Change language"
+  },
+  "footer": {
+    "docs": "API documentation",
+    "limits": "Limits",
+    "privacy": "Nothing stored"
+  },
+  "docs": {
+    "title": "API documentation",
+    "lead": "One POST request formats a file. No key, no account, no signature — the address and a body are the whole contract.",
+    "toc": "On this page",
+    "quickstart": {
+      "title": "Quick start",
+      "lead": "Minify a stylesheet and print the result:",
+      "note": "Swap {css} for {js} or {html}, and {minify} for {beautify}. Every combination works."
+    },
+    "endpoints": {
+      "title": "Endpoints",
+      "lead": "The base address is {base}. Everything below is a POST unless it says otherwise.",
+      "colPath": "Path",
+      "colMethod": "Method",
+      "colPurpose": "Purpose",
+      "minify": "Minify, JSON response",
+      "minifyRaw": "Minify, plain-text response",
+      "beautify": "Beautify, JSON response",
+      "beautifyRaw": "Beautify, plain-text response",
+      "limits": "What this IP has left, without spending a request",
+      "health": "Liveness check, never rate limited",
+      "langNote": "{lang} is one of css, js or html."
+    },
+    "request": {
+      "title": "Sending the code",
+      "lead": "Three body shapes are accepted on every endpoint — pick whichever your client makes easy.",
+      "formTitle": "Form encoded",
+      "formBody": "An {input} field, {type}. This is the shape minifier APIs conventionally take, so an existing script only changes its address.",
+      "jsonTitle": "JSON",
+      "jsonBody": "{type} with an {input} string.",
+      "rawTitle": "Raw body",
+      "rawBody": "Any other content type: the body is the code. Convenient for {example}.",
+      "maxTitle": "Size",
+      "maxBody": "2 MB per request. Anything larger comes back as 413 without being read."
+    },
+    "params": {
+      "title": "Query parameters",
+      "colName": "Name",
+      "colValues": "Values",
+      "colMeaning": "Meaning",
+      "indent": "Beautify only: what one level of indentation is."
+    },
+    "response": {
+      "title": "The response",
+      "lead": "A successful call returns JSON:",
+      "colField": "Field",
+      "colType": "Type",
+      "colMeaning": "Meaning",
+      "ok": "Always true on a success.",
+      "action": "minify or beautify — what was asked for.",
+      "language": "css, js or html.",
+      "inputBytes": "Size of what was sent, in bytes.",
+      "outputBytes": "Size of the result, in bytes.",
+      "savedBytes": "The difference; negative when beautifying.",
+      "savedPercent": "The same difference as a percentage, one decimal.",
+      "durationMs": "How long the work took, milliseconds.",
+      "output": "The formatted code."
+    },
+    "raw": {
+      "title": "Plain-text responses",
+      "body": "Append {raw} to any format endpoint and the body is the result and nothing else, as {type}. The headers are the same. Useful when the caller is a shell:"
+    },
+    "headers": {
+      "title": "Response headers",
+      "colHeader": "Header",
+      "colMeaning": "Meaning",
+      "duration": "Processing time in milliseconds.",
+      "rateLimit": "What is left in each window for this IP.",
+      "retryAfter": "On a 429: seconds until the tightest spent window reopens."
+    },
+    "errors": {
+      "title": "Errors",
+      "lead": "Every error is JSON in the same shape:",
+      "colStatus": "Status",
+      "colTitle": "Title",
+      "colWhen": "When",
+      "e400": "No body, or an empty input field.",
+      "e404": "No such path.",
+      "e405": "A format endpoint was called with something other than POST.",
+      "e413": "The body is over 2 MB.",
+      "e415": "The language in the path is not css, js or html.",
+      "e422": "The formatter refused the source — usually a syntax error — or took too long to process it.",
+      "e429": "One of the rate-limit windows is spent. Read Retry-After.",
+      "e500": "Anything else."
+    },
+    "limits": {
+      "title": "Rate limits",
+      "lead": "Per IP address, five rolling windows, all enforced at once. A request has to fit in all five.",
+      "colWindow": "Window",
+      "colLimit": "Limit",
+      "second": "Per second",
+      "minute": "Per minute",
+      "hour": "Per hour",
+      "day": "Per day",
+      "month": "Per month",
+      "requests": "{n} requests",
+      "persist": "The counters live in a small database on disk, so restarting the service does not hand anyone a fresh day.",
+      "check": "{endpoint} reports the current state of all five windows without spending one.",
+      "onLimit": "When a window is spent the answer is 429 with a Retry-After header giving the seconds until the tightest one reopens. Nothing is queued."
+    },
+    "privacy": {
+      "title": "What is kept",
+      "body": "Nothing. Your code is sent to our server, held in memory for the length of the request and dropped. It is not written to disk and never appears in a log. What the logs do carry: a truncated hash of the IP, the language, the action, the byte count and the duration."
+    },
+    "faq": {
+      "title": "Questions",
+      "q1": "Do I need a key?",
+      "a1": "No. The service is open and limited by IP address instead.",
+      "q2": "Is my code sent anywhere?",
+      "a2": "Only to our own server. Everything is processed there, in memory, and the code is neither stored nor logged.",
+      "q3": "Can I use it in a build script?",
+      "a3": "Yes, that is what the raw endpoints are for. Keep within the limits.",
+      "q4": "Why is my minified JavaScript renamed?",
+      "a4": "The minifier shortens local variable names, which is safe and is where most of the saving comes from. Beautifying will not bring the original names back — nothing can.",
+      "q5": "What is the largest file I can send?",
+      "a5": "2 MB in one request. Larger files are refused with 413 rather than truncated."
+    }
+  },
+  "home": {
+    "aboutTitle": "What this is",
+    "about1": "A CSS minifier, a JavaScript minifier and an HTML minifier in one page — and the same three in reverse, when you need to read a file that was already minified. Paste the code, drop a file on the page, or point a script at the API.",
+    "about2": "CSS and JavaScript minifiers are conservative: they drop the whitespace and comments that can go and keep what cannot, so a value like calc(100% + 5px) comes back intact. Everything, minifying and beautifying alike, runs on our server.",
+    "featuresTitle": "Why this one",
+    "f1Title": "Safe by default",
+    "f1Text": "No aggressive rewriting to argue with afterwards. The output is the same code, smaller — not a guess at what you meant.",
+    "f2Title": "Both directions",
+    "f2Text": "Minify for production, beautify to read a minified file back. Two, four spaces or a tab, whichever your project uses.",
+    "f3Title": "An API, not only a page",
+    "f3Text": "One POST formats a file. No key, no account, no signature — put it in a build script and forget about it.",
+    "f4Title": "Nothing is kept",
+    "f4Text": "Your code lives in memory for the length of the request and is dropped. It is not written to disk and never reaches a log.",
+    "faqTitle": "Common questions",
+    "docsCta": "Read the API documentation",
+    "docsCtaHint": "Endpoints, response shapes, error codes and the rate limits."
+  }
+}
