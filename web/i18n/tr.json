@@ -42,6 +42,7 @@
       "label": "Giriş",
       "placeholder": "Kodunuzu buraya yapıştırın ya da sayfanın herhangi bir yerine bir dosya bırakın.",
       "file": "Dosya aç",
+      "example": "Örnek",
       "clear": "Temizle",
       "drop": "Yüklemek için dosyayı bırakın"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Önizleme için fazla büyük",
-      "hiddenNote": "Dosya yüklendi ve her zamanki gibi işlenecek — yalnızca önizleme kapalı: dosyadaki satır sayısı {n}, bunları çizmek sayfayı ağırlaştırırdı.",
+      "hiddenNote": "Kodun tamamı burada, yalnızca önizleme kapalı.",
       "hiddenShow": "Yine de göster",
       "plainNote": "100 KB üzerinde sözdizimi renklendirmesi kapanır — dosyanın kendisi olduğu gibi durur."
     },
@@ -84,8 +85,7 @@
       "day": "bugün {n}"
     },
     "privacy": "Kodunuz sunucumuzda işlenir; saklanmaz ve günlüğe yazılmaz.",
-    "h1": "CSS, JavaScript ve HTML'i küçültün ve biçimlendirin",
-    "kicker": "Ücretsiz, hesap yok, hiçbir şey saklanmıyor"
+    "h1": "CSS, JavaScript ve HTML'i küçültün ve biçimlendirin"
   },
   "theme": {
     "label": "Tema",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "API belgeleri",
-    "limits": "Limitler",
-    "privacy": "Hiçbir şey saklanmıyor"
+    "limits": "Limitler"
   },
   "docs": {
     "title": "API belgeleri",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Bu nedir",
-    "about1": "Aynı sayfada bir CSS küçültücü, bir JavaScript küçültücü ve bir HTML küçültücü var; zaten küçültülmüş bir dosyayı okumanız gerektiğinde ise aynı üçü ters yönde çalışır. Kodu yapıştırın, sayfaya bir dosya bırakın ya da bir betiği API'ye yöneltin.",
-    "about2": "CSS ve JavaScript küçültücüleri temkinlidir: kaldırılabilecek boşlukları ve yorumları siler, kalması gerekenleri korur; böylece calc(100% + 5px) gibi bir değer bozulmadan geri döner. Küçültme de biçimlendirme de dahil her şey kendi sunucumuzda çalışır.",
-    "featuresTitle": "Neden bu araç",
     "f1Title": "Varsayılan olarak güvenli",
     "f1Text": "Sonradan tartışmak zorunda kalacağınız agresif yeniden yazma yok. Çıktı, aynı kodun daha küçük hali; ne demek istediğinize dair bir tahmin değil.",
     "f2Title": "Her iki yönde de",
     "f2Text": "Yayına çıkarken küçültün, küçültülmüş bir dosyayı yeniden okumak için biçimlendirin. Girinti olarak iki boşluk, dört boşluk ya da sekme: projeniz hangisini kullanıyorsa.",
     "f3Title": "Yalnızca bir sayfa değil, bir API",
     "f3Text": "Tek bir POST bir dosyayı biçimlendirir. Anahtar yok, hesap yok, imza yok: derleme betiğinize koyun ve unutun.",
-    "f4Title": "Hiçbir şey tutulmaz",
-    "f4Text": "Kodunuz istek süresince bellekte kalır, sonra atılır. Diske yazılmaz, hiçbir günlüğe ulaşmaz.",
     "faqTitle": "Sık sorulan sorular",
-    "docsCta": "API belgelerini okuyun",
-    "docsCtaHint": "Uç noktalar, yanıt biçimleri, hata kodları ve istek limitleri."
+    "docsCta": "API belgelerini okuyun"
   }
 }

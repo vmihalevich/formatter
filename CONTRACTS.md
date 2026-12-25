@@ -16,24 +16,46 @@ the rate-limit counters — no native modules. Heavy formatters are `import()`ed
 **lazily, on first use**, never at boot: the process must idle small, because
 this service will sit unused most of the time.
 
-Every format job runs in a lazily started worker thread (`src/engines/pool.mjs`,
-`worker.mjs`) with a time budget, `FORMATTER_TIMEOUT_MS` (default 15000), so one
-pathological source cannot stall the event loop. A job that overruns is stopped
-by terminating the worker and answered with `422`; an idle worker is released
-after a minute.
+Every format job runs in one of two lazily started worker threads
+(`src/engines/pool.mjs`, `worker.mjs`) with a time budget, `FORMATTER_TIMEOUT_MS`
+(default 15000), so one pathological source cannot stall the event loop. A job
+that overruns is stopped by terminating the worker and answered with `422`; an
+idle worker is released after a minute.
+
+- The *light* worker (48 MB heap) takes sources up to 128 K characters, the
+  *heavy* one (192 MB) takes any. A light job uses whichever is free, so a big
+  file never holds up a small one; a light job that runs out of heap is retried
+  on the heavy worker.
+- A job waits at most `FORMATTER_TIMEOUT_MS`, and at most 16 M characters wait at
+  once. Past either the answer is the same `422`, with the detail "The server is
+  busy. Try again in a moment." A caller who disconnects leaves the queue.
+- The heap limits and `--max-old-space-size=112` in the `Dockerfile` add up to
+  less than the container's 384 MB. Change them together.
 
 Dependencies (all lazy):
 
 | Package | Used for |
 | --- | --- |
 | `terser` | JS minify |
-| `clean-css` | CSS minify |
+| `clean-css` | CSS minify, value shortening on top of `css-compact.mjs` |
 | `html-minifier-terser` | HTML minify |
 | `js-beautify` | beautify — JS, CSS and HTML |
+
+CSS is first compacted by `src/engines/css-compact.mjs`, which only drops comments
+and whitespace and keeps every other token. `clean-css` runs on its result, and
+counts only when the sheet has no nested rules and it gave no warning: it silently
+deletes syntax it does not know (nesting, `@scope`, `@starting-style`).
+
+`npm run build` uses the same minifiers on the site's own CSS and JS.
 
 ## HTTP surface
 
 One process serves both the static site and the API.
+
+Static files: the build writes `.br` and `.gz` beside every text file and the
+server picks one by `Accept-Encoding`. Pages are `no-cache`. An asset asked for with
+the `?v=` the build gave it (the head of its SHA-256) is `immutable` for a year;
+without it, or with another one, it is good for an hour.
 
 Everything sits at the root of `formatter.nextwell.top`. A path prefix is possible
 (`BASE` in `web/seo.mjs`, `FORMATTER_BASE` on the server, both empty by default): paths
@@ -61,6 +83,9 @@ Three shapes, all accepted on every POST:
 1. `application/x-www-form-urlencoded` with an `input` field.
 2. `application/json` with `{"input": "..."}`.
 3. Anything else — the raw body is the input (`curl --data-binary @file.css`).
+
+curl labels that raw body as a form. A "form" with no `input` field that contains
+characters an encoded form cannot (whitespace, braces, `<>;"`) is taken as raw code.
 
 Hard cap: **2 MB** per request (`FORMATTER_MAX_BYTES`). Over that: `413`.
 
@@ -191,16 +216,18 @@ Each path has one owner; a change outside it goes through that owner's contract.
 | --- | --- |
 | `src/server.mjs`, `src/config.mjs`, `src/http/*`, `src/routes/api.mjs` | HTTP core, routing, body parsing, responses |
 | `src/engines/index.mjs`, `pool.mjs`, `worker.mjs` | the entry point and the worker thread with its time budget |
-| `src/engines/local.mjs` | minify + beautify, lazy imports |
+| `src/engines/local.mjs`, `css-compact.mjs` | minify + beautify, lazy imports |
 | `src/limits/db.mjs`, `src/limits/rate.mjs` | SQLite, the five windows |
-| `web/template/app.html`, `web/assets/app.{css,js}`, `web/assets/theme.js` | the tool page |
-| `web/template/docs.html`, `web/assets/docs.css` | the documentation page |
+| `web/template/app.html`, `web/assets/app.{css,js}`, `web/assets/editor.{css,js}` | the tool page |
+| `web/template/docs.html`, `web/assets/docs.{css,js}` | the documentation page |
 | `web/assets/tokens.css` | design tokens shared by both pages — the contract, do not fork |
 | `web/i18n/en.json` | source strings |
 | `web/i18n/{other}.json` | translations, same keys, same order |
 | `web/seo.mjs`, `public/*` | meta, JSON-LD, robots, llms, manifest, icons |
 | `scripts/build.mjs`, `scripts/check-locales.mjs` | the localised build |
-| `test/smoke.mjs` | the whole safety net |
+| `test/engines.test.mjs` | what the formatters may never do to the code; the worker pool |
+| `test/smoke.mjs` | the HTTP contract, end to end |
+| `scripts/bench.mjs` | latency, throughput and memory over HTTP |
 | `Dockerfile`, `README*.md` | shipping (the container is declared in `labs/compose.stack.yaml`) |
 
 ## Design tokens
@@ -210,27 +237,30 @@ nothing to `:root` of their own.
 
 ```
 --bg --bg-raised --bg-sunken --fg --fg-dim --fg-faint
---line --line-strong --accent --accent-ink --accent-soft
---ok --warn --err
---radius --radius-sm --radius-lg --shadow --shadow-lg --glow --edge-hi
---accent-2                      (decorative gradients only, never a state)
---font-ui --font-mono
---space-1 … --space-6
+--line --line-strong --accent --accent-soft
+--hot --hot-deep --hot-ink --score
+--ok --warn --err --glass --glass-edge --cast
+--syn-plain --syn-comment --syn-string --syn-number --syn-keyword
+--syn-name --syn-prop --syn-punct --syn-tag --syn-attr --syn-value
+--font-ui --font-display --font-mono
+--radius --radius-sm --space-1 … --space-6 --pad
+--ease-out --dur-fast --dur-mid --dur-slow
 ```
 
-The two faces — IBM Plex Sans (400, 600) for the interface and Geist Mono (400)
-for code — are self-hosted in `web/assets/fonts/` and declared with
-`unicode-range` subsets at the top of `tokens.css`.
+Three self-hosted faces, declared with `unicode-range` subsets at the top of
+`tokens.css`: Roboto Flex for the interface, Roboto Flex Display (one weight, the
+whole 25–151% width axis) for headlines and the result, Geist Mono for code. CJK
+falls back to the system's own fonts.
 
 Light and dark are two blocks of the same names; nothing else in the site reads
-a raw colour.
+a raw colour, except the highlights inside the warm button.
 
 ## Commands
 
 ```bash
 npm start          # serve on FORMATTER_PORT (default 3050)
 npm run build      # web/template + web/i18n -> dist/ (24 pages + assets)
-npm run check      # locale audit + node --check on every .mjs + smoke test
+npm run check      # node --check on every .mjs + locale audit + engine tests + smoke test
 ```
 
 `npm run build` must run before `npm start` serves anything: the server serves
@@ -256,17 +286,19 @@ template.
 Text substitution runs over the whole result: `data-i18n="key.path"` replaces the
 element's content, `data-i18n-attr="title:key;aria-label:key"` replaces
 attributes. A missing key is a build error, not a silent English fallback.
+`data-vars="name=value|…"` fills `{name}` in that text, as `<code>` unless
+`data-vars-plain` is there too.
 
 The generated language menu, which both pages style:
 
 ```html
 <div class="langbar" data-langbar>
   <button class="langbar-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
-    <span data-langbar-current>English</span>
+    <span>EN</span><svg class="chev">…</svg>
   </button>
-  <ul class="langbar-menu" role="listbox" hidden>
-    <li><a class="langbar-item is-current" role="option" aria-selected="true"
-           hreflang="en" lang="en" href="/">English</a></li>
+  <ul class="langbar-menu" role="listbox">
+    <li role="none"><a class="langbar-item is-current" role="option" aria-selected="true"
+           hreflang="en" lang="en" href="/"><img class="langbar-flag" …><span class="langbar-name">English</span></a></li>
   </ul>
 </div>
 ```
@@ -283,131 +315,87 @@ export function llmsTxt();                        // -> string, English
 export function llmsFullTxt();                    // -> string, English
 ```
 
-## Shared front-end scripts
+# Visual language
 
-| File | Loaded by | Does |
-| --- | --- | --- |
-| `web/assets/theme-init.js` | inlined in `<head>` of both pages | reads `?theme=`, then localStorage, then the system, sets `data-theme` before first paint |
-| `web/assets/chrome.js` | both pages, deferred | theme toggle, language menu |
-| `web/assets/app.js` | the app page only | tabs, editors, requests, copy, download |
-
----
-
-# Visual language (rev 2)
-
-The first pass shipped a page that worked and looked like nothing. This section
-is the agreement for the second: still quiet, still fast, still a tool — but one
-somebody would choose on purpose. Two rules stand above the rest:
+The page is about type under pressure: a word is set as tight or as wide as what
+it does to the code. Everything else stays quiet.
 
 1. **No remote anything.** The CSP is `default-src 'self'`: no CDN, no web font,
-   no remote image. Everything ships in the repo.
-2. **Nothing heavy.** No framework, no build step for the front end, no editor
-   library. If a component needs 40 lines of vanilla JS, it gets 40 lines.
+   no remote image, and no `style=""` in the markup — only `style.setProperty`.
+2. **Nothing heavy.** No framework, no bundler, no editor library.
 
-## Page structure — the tool page
-
-In this order, and the order is the point: a developer sees the tool without
-scrolling, a search engine and a first-time reader find prose underneath it.
+## The tool page
 
 ```
-header (shared)
-hero        h1 + kicker + lead        ← the h1 the page never had
-tool        controls, two editors, run, stats
-about       h2 + two paragraphs of real prose
-features    h2 + four short cards
-faq         h2 + five Q/A, reusing docs.faq.* (already translated)
-cta         a link to the documentation
+header      brand, API, language, theme (shared)
+top         h1 in one quiet line, then the headline that is the control:
+            Minify / Beautify, the language, the indent (beautify only)
+slab        input | output, edge to edge, no cards
+bar         run, two size bars, the saved percentage
+rows        three short notes, the API one with a live curl line
+faq         five Q/A, reusing docs.faq.*
 footer (shared)
 ```
 
-The hero is compact — two lines and a sub-line, not a landing page. The tool
-starts above the fold on a 900px viewport.
+- The chosen verb moves along the width axis: `minify` to 25%, `beautify` to 151%
+  (less where the word is long). The saved percentage is set narrower the more was
+  saved. CJK faces have no width axis, so letter-spacing tells it.
+- `--em` in `app.css` is the measured width of the headline row in each language.
+  Remeasure it when `app.mode.*` or `app.indent.*` changes.
+- The bar has to stay on the first screen on a laptop.
+- One warm button at a time: Run until the output belongs to the input, then Copy.
+- Pasting, dropping or opening a file detects the language and runs. Typing does
+  not. Changing an option re-runs only what has already been run.
+- The page posts raw `text/plain`: JSON escaping would push a file near 2 MB over
+  the limit.
+- Glass is only for what floats over the code: the drop-down lists and the drop
+  overlay.
+- On hover nothing lifts or grows: buttons close two jaws from the sides, links
+  press an underline together, the verbs give a little on the width axis.
 
-## Asset files and load order
+## Assets
 
-| File | Owner | Loaded by |
+| File | Holds | Loaded by |
 | --- | --- | --- |
-| `tokens.css` | palette and scale — the contract | both pages |
-| `backdrop.css` | the page background layer | both pages |
-| `chrome.css` | header, footer, language menu, theme toggle | both pages |
+| `tokens.css` | palette, scale, faces — the contract | both pages |
+| `chrome.css` | base, header, footer, drop-down lists, buttons, questions | both pages |
 | `app.css` / `docs.css` | page-specific | one page each |
 | `editor.css` | the code editor component | the tool page |
-| `theme-init.js` | inline in `<head>` | both pages |
-| `chrome.js` | theme toggle, language menu | both pages |
-| `editor.js` | the editor component | the tool page, before `app.js` |
+| `theme-init.js` | theme and first-visit language before first paint | inline in both pages |
+| `chrome.js` | theme button, `window.FormatterDrop(root, onPick)` | both pages |
+| `editor.js` | `window.FormatterEditor` | the tool page, before `app.js` |
 | `app.js` | the tool | the tool page |
+| `docs.js` | copy buttons, the mark in the contents | the documentation page |
 
 ## The editor component
 
-`web/assets/editor.js` exports one function on `window.FormatterEditor`:
-
 ```js
 window.FormatterEditor.attach(textarea, { language, readOnly })
-// -> { setLanguage(lang), setValue(text), getValue(), focus(), destroy() }
+// -> { setLanguage(lang), setWrap(on), setValue(text), getValue(), focus(), destroy() }
 ```
 
-A `<textarea>` stays the source of truth — it keeps selection, undo, IME, spell
-control, form semantics and every phone keyboard behaviour that a contenteditable
-throws away. Highlighting is a `<pre>` painted underneath it, kept in sync on
-input and scroll, with the textarea's own text transparent and its caret visible.
-That is the whole trick, and it is the reason this costs kilobytes instead of a
-megabyte.
+A `<textarea>` stays the source of truth — it keeps selection, undo, IME and every
+phone keyboard behaviour that a contenteditable throws away. Highlighting is a
+`<pre>` painted underneath it, kept in sync on input and scroll, with the
+textarea's own text transparent and its caret visible.
 
-Requirements:
+- The tokenisers do not have to be perfect; they have to be fast and never wrong
+  in a way that misleads.
+- Above 100 KB or 5 000 lines the file is not drawn until asked for: a pasted
+  megabyte must never freeze the tab.
+- Line numbers on the input only, and not on a phone. Minified output wraps,
+  everything else scrolls sideways.
 
-- Tokenisers for CSS, JavaScript and HTML. They do not have to be perfect — they
-  have to be **fast and never wrong in a way that misleads**: strings, comments,
-  numbers, keywords, properties, selectors, tags, attributes.
-- Above a size threshold (start at 100 KB) highlighting switches off and the
-  editor degrades to a plain textarea. A pasted megabyte must never freeze the
-  tab. Say so in a small note when it happens.
-- Colours come from tokens (`--syn-*`, below). Both themes must be legible; the
-  light theme is not a dimmed dark theme.
-- Line numbers in a gutter, optional per editor, off on narrow screens.
-- Wrapping off, horizontal scroll on, and the gutter scrolls with the content.
+## Drop-down lists
 
-## Syntax tokens
-
-Added to `tokens.css`, defined for both themes:
-
-```
---syn-plain --syn-comment --syn-string --syn-number --syn-keyword
---syn-name --syn-prop --syn-punct --syn-tag --syn-attr --syn-value
-```
+A mouse opens them by hovering, a finger by tapping, a keyboard with the arrows,
+Enter or Space. Only the keyboard moves focus into the list, so no focus ring
+appears on open. Escape, Tab and a press outside close; Up, Down, Home, End and
+typing the first letters move.
 
 ## Motion
 
-One vocabulary, used everywhere:
-
-- `--ease-out: cubic-bezier(.2, .8, .2, 1)` — things arriving.
-- `--ease-spring: cubic-bezier(.34, 1.4, .64, 1)` — the sliding indicator, and
-  only it. A hint of overshoot, not a bounce.
-- 140ms for hovers, 220ms for indicators and menus, 320ms for anything that
-  moves a whole panel. Nothing slower.
-- Every animation is inside `@media (prefers-reduced-motion: no-preference)`, or
-  neutralised in a `reduce` block. No exceptions.
-
-## Segmented controls
-
-The language, mode and indent groups are segmented controls with a **single
-indicator that slides**, not three backgrounds that light up. The indicator is
-one absolutely positioned element per group; `transform: translateX()` and
-`width` are set from the checked item's offsets, measured once per change and on
-resize. Native radios stay underneath — arrow keys, labels and grouping come
-free, and the control still works with JavaScript off (the indicator simply does
-not move; the checked item keeps a visible state of its own).
-
-## Language menu
-
-Opens with a 220ms scale-and-lift from the top-right corner, items staggered
-about 18ms apart. Escape closes, click-outside closes, Up/Down/Home/End move,
-Enter follows. The current language is marked with a check, not a colour alone.
-
-## Background
-
-A calm, static backdrop in `backdrop.css`, painted on a `::before` fixed layer:
-soft radial washes in the accent and a cool second hue at very low opacity, over
-a hairline grid that fades out downwards. No canvas, no JavaScript, no animation
-that runs while the tab is open — it must cost nothing on a laptop battery. It
-sits behind everything at `z-index: -1` and must never reduce text contrast
-below WCAG AA.
+Transitions, not keyframes, so a newer state takes over mid-way: 160 ms for
+colour, 280 ms for things that open, 560 ms for type changing width and the gauge.
+The one keyframe animation is the stroke across the output while the server
+works. `prefers-reduced-motion` turns all of it off.

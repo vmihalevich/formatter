@@ -1,513 +1,288 @@
-/* Furniture shared by both pages: the header bar, the language menu, the theme
-   toggle and the footer — the markup lives in web/template/partials/, so the
-   styling cannot live in one page's stylesheet.
-   Loaded after tokens.css and before the page's own sheet. Colours come from
-   the tokens; nothing here writes one. */
+/* Shared by both pages: base, header, footer, drop-down lists, buttons. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
 [hidden] { display: none !important; }
 
-/* The header is sticky, so an in-page anchor has to stop below it. */
-html { scroll-padding-top: 5rem; }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
+}
 
-/* The partials wrap their contents in .wrap, so the measure belongs here too. */
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--fg);
+  font: 400 17px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:lang(ko) body { word-break: keep-all; }
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+a { color: inherit; }
+
+:focus { outline: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .wrap {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: var(--space-5);
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
 }
 
 .skip-link {
   position: absolute;
   z-index: 100;
-  top: var(--space-2);
-  left: var(--space-4);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  color: var(--fg);
-  font-size: 14px;
+  top: 10px;
+  left: var(--pad);
+  padding: 8px 14px;
+  background: var(--fg);
+  color: var(--bg);
   text-decoration: none;
   transform: translateY(-250%);
 }
+.skip-link:focus { transform: none; }
 
-.skip-link:focus { transform: translateY(0); }
+/* An underline pressed in from both ends until the halves meet. */
+.line {
+  text-decoration: none;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 0 1.5px no-repeat;
+  transition: background-size var(--dur-mid) var(--ease-out), color var(--dur-fast);
+}
+.line[aria-current] { background-size: 50.5% 1.5px; }
 
-/* ---------- header ---------- */
+/* ---------- header and footer ---------- */
 
 .site-head {
-  position: sticky;
-  z-index: 50;
-  top: 0;
-  border-bottom: 1px solid transparent;
-  background: transparent;
-}
-
-/* The bar only announces itself once the page has actually moved: chrome.js
-   adds .is-stuck past a few pixels of scroll. */
-.site-head.is-stuck {
-  border-bottom-color: var(--line);
-  background: var(--bg-raised);
-}
-
-@supports (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px)) {
-  .site-head.is-stuck {
-    background: color-mix(in srgb, var(--bg-raised) 78%, transparent);
-    -webkit-backdrop-filter: saturate(1.6) blur(12px);
-    backdrop-filter: saturate(1.6) blur(12px);
-  }
-}
-
-.site-head-inner {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 64px;
+  min-height: 72px;
+  padding-top: env(safe-area-inset-top);
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: var(--space-2);
-  color: var(--fg);
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.015em;
-  text-decoration: none;
-}
-
-/* The mark is two braces set in the mono face — braces are what a formatter is
-   about, and the typeface draws them better than a path would. The gradient is
-   clipped to the glyphs; where clipping is unsupported they stay plain accent. */
-.brand-mark {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-@supports (-webkit-background-clip: text) or (background-clip: text) {
-  .brand-mark {
-    background: linear-gradient(135deg, var(--accent) 30%, var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-.brand-name { font-weight: 600; }
-
-/* The nav sits with the controls at the right end, not next to the wordmark:
-   one link on its own beside the brand read as an orphan. */
-.site-nav { display: flex; gap: var(--space-1); margin-left: auto; }
-
-.nav-link {
-  position: relative;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--fg-dim);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.nav-link:hover { background: var(--bg-sunken); color: var(--fg); }
-
-.nav-link[aria-current='page'] { color: var(--fg); }
-
-/* A short rule under the current section instead of a filled pill. */
-.nav-link[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  right: 10px;
-  bottom: 2px;
-  left: 10px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.head-tools {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-}
-
-/* A hairline keeps the controls from reading as part of the navigation. */
-.head-tools::before {
-  content: '';
-  align-self: center;
-  width: 1px;
-  height: 22px;
-  margin-right: var(--space-1);
-  background: var(--line);
-}
-
-/* ---------- theme toggle ---------- */
-
-.theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  color: var(--fg-dim);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.theme-btn:hover { background: var(--bg-sunken); color: var(--fg); }
-.theme-btn:active { transform: translateY(1px); }
-
-.theme-name {
-  min-width: 4.5ch;
-  text-align: left;
-  white-space: nowrap;
-}
-
-/* All three icons stay in the DOM and stack on one another, so the swap is a
-   rotation rather than a replacement. */
-.theme-ico {
-  position: relative;
-  display: block;
-  width: 18px;
-  height: 18px;
-}
-
-.theme-btn .ico {
-  position: absolute;
-  inset: 0;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  transform: rotate(-80deg) scale(0.5);
-}
-
-.theme-btn[data-mode='system'] .ico-system,
-.theme-btn[data-mode='light'] .ico-light,
-.theme-btn[data-mode='dark'] .ico-dark {
-  opacity: 1;
-  transform: none;
-}
-
-/* An explicit choice is tinted; "system" stays neutral, which is the whole
-   difference between the three states at a glance. */
-.theme-btn[data-mode='light'] .ico-light,
-.theme-btn[data-mode='dark'] .ico-dark { color: var(--accent); }
-
-/* ---------- language menu (markup generated by the build) ---------- */
-
-.langbar { position: relative; }
-
-.langbar-btn-flag {
-  display: block;
-  width: 18px;
-  height: 13.5px;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--line-strong);
-  object-fit: cover;
-}
-
-.langbar-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  color: var(--fg-dim);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-
-.langbar-btn::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  margin-left: 2px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-
-.langbar-btn:hover { background: var(--bg-sunken); color: var(--fg); }
-.langbar-btn[aria-expanded='true'] { background: var(--bg-sunken); color: var(--fg); }
-.langbar-btn[aria-expanded='true']::after { transform: translateY(1px) rotate(225deg); }
-
-/* The two-letter code replaces the name only where the row is tight; it is
-   added by chrome.js, so nothing is lost when the script never runs. */
-.langbar-abbr { display: none; }
-
-.langbar-menu {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 216px;
-  /* Twelve rows fit on a laptop; anything shorter scrolls rather than spills. */
-  max-height: min(70vh, 470px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  margin: 0;
-  padding: var(--space-1);
-  list-style: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow);
-  transform-origin: top right;
-}
-
-.langbar.is-closing .langbar-menu { pointer-events: none; }
-
-/* Without JavaScript the generated menu never loses [hidden], so hover and
-   keyboard focus reveal it instead. chrome.js sets data-js and takes over. */
-.langbar:not([data-js]):hover .langbar-menu[hidden],
-.langbar:not([data-js]):focus-within .langbar-menu[hidden] {
-  display: block !important;
-}
-
-/* flag | name | tick. The flag does the finding — the eye lands on a shape long
-   before it reads a name in a script it may not know — and the tick sits at the
-   far edge where a list of choices is read from. */
-.langbar-item {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 14px;
-  align-items: center;
   gap: 10px;
-  min-height: 38px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  color: var(--fg-dim);
-  font-size: 14px;
+  margin-right: auto;
+  padding-block: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.02em;
   text-decoration: none;
 }
 
-.langbar-flag {
-  display: block;
-  width: 20px;
-  height: 15px;
-  border-radius: 2px;
-  /* A white flag on a white menu would have no edge at all. */
-  box-shadow: 0 0 0 1px var(--line-strong);
-  object-fit: cover;
-}
+.mark { width: 26px; height: 26px; stroke-width: 4; overflow: visible; }
+.brand .mark { color: var(--score); }
+.mark path { transition: transform var(--dur-mid) var(--ease-out); }
 
-.langbar-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.head-tools { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 500; }
+.nav-link { margin-right: 14px; padding: 6px 0; }
+.nav-link, .langbar-btn, .theme-btn { color: var(--fg-dim); transition: color var(--dur-fast); }
+.nav-link[aria-current] { color: var(--fg); }
 
-/* A drawn tick, so the current language is not marked by colour alone. */
-.langbar-tick {
-  justify-self: center;
-  width: 5px;
-  height: 9px;
-  border: 0 solid currentColor;
-  border-right-width: 2px;
-  border-bottom-width: 2px;
-  border-radius: 1px;
-  opacity: 0;
-  transform: translateY(-1px) rotate(42deg);
-}
-
-.langbar-item:hover,
-.langbar-item:focus-visible {
-  background: var(--bg-sunken);
-  color: var(--fg);
-}
-
-.langbar-item.is-current {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.langbar-item.is-current .langbar-tick { opacity: 1; color: var(--accent); }
-
-
-/* ---------- footer ---------- */
+.theme-btn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
+.theme-btn svg { width: 22px; height: 22px; transition: rotate var(--dur-slow) var(--ease-out); }
+.theme-btn .half { fill: currentColor; stroke: none; }
+.theme-btn[data-mode='light'] svg { rotate: 180deg; }
+.theme-btn[data-mode='dark'] svg { rotate: 360deg; }
+.theme-btn .half { transition: opacity var(--dur-mid); }
+.theme-btn[data-mode='light'] .half { opacity: 0; }
+.theme-btn[data-mode='dark'] circle { fill: currentColor; }
 
 .site-foot {
-  margin-top: var(--space-6);
-  border-top: 1px solid var(--line);
-  background: var(--bg-raised);
-  padding-block: var(--space-5);
-  font-size: 13px;
-}
-
-.site-foot-inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-}
-
-.foot-nav { justify-self: end; }
-
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.foot-links a {
+  gap: 8px 28px;
+  margin-top: auto;
+  padding-block: 40px max(40px, env(safe-area-inset-bottom));
   color: var(--fg-dim);
+  font-size: 15px;
+}
+.site-foot a { padding-block: 6px; }
+
+/* ---------- drop-down lists ---------- */
+
+.drop, .langbar { position: relative; }
+
+.chev { width: .72em; height: .72em; flex: none; stroke-width: 2.6; transition: transform var(--dur-mid) var(--ease-out); }
+.is-open > button .chev { transform: scaleY(-1); }
+
+.drop > button, .langbar-btn { display: inline-flex; align-items: center; gap: .22em; white-space: nowrap; }
+.langbar-btn { min-height: 44px; padding: 0 8px; gap: 5px; }
+.langbar-btn .chev { width: 15px; height: 15px; }
+
+/* The panel is glass: it is the only thing that floats over the code. */
+.drop > ul, .langbar-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 7px;
+  list-style: none;
+  border-radius: 18px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+  box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--line), var(--cast);
+  font: 400 17px/1.25 var(--font-ui);
+  letter-spacing: 0;
+  visibility: hidden;
+  opacity: 0;
+  clip-path: inset(0 0 100% 0 round 18px);
+  transition: clip-path .2s cubic-bezier(.5, 0, .8, .4), opacity .16s .04s, visibility 0s .2s;
+}
+/* Carries the pointer across the gap between the button and the panel. */
+.drop > ul::before, .langbar-menu::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
+
+.is-open > ul {
+  visibility: visible;
+  opacity: 1;
+  clip-path: inset(-20px -60px -90px round 18px);
+  transition: clip-path .4s var(--ease-out), opacity .12s;
+}
+
+.langbar-menu { display: grid; grid-template-columns: 1fr 1fr; width: min(340px, calc(100vw - 2 * var(--pad))); }
+/* On a phone the panel hangs from the whole row, or it would leave the screen. */
+@media (max-width: 760px) {
+  .langbar { position: static; }
+  .head-tools { position: relative; }
+}
+:is(.drop [role='option'], .langbar-item) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  color: var(--fg);
   text-decoration: none;
-  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is(.drop [role='option'], .langbar-item):focus-visible { outline: 0; border-radius: 12px; background: var(--fg); color: var(--bg); }
+:is(.drop [role='option'], .langbar-item)[aria-selected='true'] { font-weight: 650; }
+.langbar-flag { flex: none; width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+.tick { width: 18px; height: 18px; margin-left: auto; opacity: 0; }
+[aria-selected='true'] > .tick { opacity: 1; }
+
+/* ---------- buttons ---------- */
+
+/* Hovering closes two jaws in from the sides; the button itself never moves. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 28px;
+  overflow: hidden;
+  border-radius: 15px;
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition: color var(--dur-mid), background-color var(--dur-mid), box-shadow var(--dur-mid), opacity var(--dur-mid);
+}
+.btn::before, .btn::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 50%;
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+  transform: translateX(-101%);
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+.btn::after { inset: 0 0 0 auto; transform: translateX(101%); }
+.btn:active { filter: brightness(.94); }
+.btn:disabled { cursor: default; opacity: .45; }
+.btn:focus-visible { outline-offset: 3px; border-radius: 15px; }
+
+.btn.is-hot {
+  color: var(--hot-ink);
+  background:
+    radial-gradient(120% 80% at 50% -20%, #ffffff8c, #fff0 70%),
+    linear-gradient(var(--hot), var(--hot-deep));
+  box-shadow:
+    inset 0 1.5px 1px #ffffffa6,
+    inset 0 0 0 1px #ffffff2e,
+    inset 0 -2px 3px #7a2c0047,
+    0 1px 2px #0a262847,
+    0 14px 28px -14px #a3480099;
+}
+.btn.is-hot::before, .btn.is-hot::after { background: #b3480036; }
+
+@media (hover: hover) {
+  .line:hover { background-size: 50.5% 1.5px; }
+  .nav-link:hover, .langbar-btn:hover, .theme-btn:hover { color: var(--fg); }
+  .brand:hover .mark-l, .btn:hover .mark-l { transform: translateX(3px); }
+  .brand:hover .mark-r, .btn:hover .mark-r { transform: translateX(-3px); }
+  .btn:not(:disabled):hover::before { transform: translateX(-72%); }
+  .btn:not(:disabled):hover::after { transform: translateX(72%); }
+  :is(.drop [role='option'], .langbar-item):hover:not(:focus-visible) { background: color-mix(in srgb, var(--fg) 9%, transparent); }
 }
 
-.foot-links a:hover { color: var(--accent); text-decoration: underline; }
+/* ---------- questions ---------- */
 
-/* Only the one link that leaves the site is marked. */
-.foot-links a[href^='http']::after {
-  content: '↗';
-  margin-left: 3px;
-  font-size: 0.85em;
-  opacity: 0.7;
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-q { display: flex; align-items: center; gap: 20px; padding: 17px 0; list-style: none; cursor: pointer; }
+.faq-q::-webkit-details-marker { display: none; }
+.faq-qt { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.35; }
+.faq-q::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -5px 4px 0 auto;
+  border: solid var(--fg-faint);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate var(--dur-mid) var(--ease-out), margin var(--dur-mid) var(--ease-out);
 }
+.faq-item[open] .faq-q::after { rotate: 225deg; margin-top: 5px; }
+.faq-a { max-width: 62ch; margin: 0 0 22px; color: var(--fg-dim); text-wrap: pretty; }
+.faq-item::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-mid) var(--ease-out), content-visibility var(--dur-mid) allow-discrete; }
+.faq-item[open]::details-content { block-size: auto; }
+:root { interpolate-size: allow-keywords; }
+@media (hover: hover) { .faq-q:hover .faq-qt { color: var(--accent); } }
 
-
-/* Keyboard focus on the furniture, in case the page sheet has no global rule. */
-.skip-link:focus-visible,
-.brand:focus-visible,
-.nav-link:focus-visible,
-.theme-btn:focus-visible,
-.langbar-btn:focus-visible,
-.langbar-item:focus-visible,
-.foot-links a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* ---------- narrow ---------- */
-
-@media (max-width: 860px) {
-  .foot-nav { justify-self: start; }
-  .site-foot-inner { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 640px) {
-  .wrap { padding-inline: var(--space-4); }
-
-  .site-head-inner { gap: var(--space-2); min-height: 58px; }
-  .head-tools::before { display: none; }
-  .brand { font-size: 14px; margin-right: 0; }
-  .theme-name { display: none; }
-  .theme-btn { padding: 0; width: 36px; justify-content: center; }
-
-  /* Some language names are long; the button must not push the row apart. */
-  .langbar-btn > [data-langbar-current] {
-    display: inline-block;
-    max-width: 9ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Once chrome.js has run there is a code to show instead of a clipped name. */
-  .langbar[data-js] .langbar-btn > [data-langbar-current] { display: none; }
-  .langbar[data-js] .langbar-abbr { display: inline; font-family: var(--font-mono); }
-
-  .langbar-menu {
-    min-width: 200px;
-    max-width: calc(100vw - var(--space-4) * 2);
-    max-height: min(70vh, 420px);
-  }
-}
-
-/* A finger needs a bigger row than a cursor does. */
-@media (hover: none) {
-  .langbar-item { min-height: 44px; }
-}
-
-/* ---------- motion ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .skip-link { transition: transform 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)); }
-
-  .site-head {
-    transition:
-      background 200ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      border-color 200ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
-  }
-
-  .nav-link,
-  .theme-btn,
-  .langbar-btn,
-  .langbar-item {
-    transition:
-      background 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      color 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      border-color 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      opacity 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      transform 140ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
-  }
-
-  .langbar-btn::after {
-    transition: transform 220ms var(--ease-spring, cubic-bezier(0.34, 1.4, 0.64, 1));
-  }
-
-  /* The icon that leaves rotates out, the one that arrives rotates in. */
-  .theme-btn .ico {
-    transition:
-      opacity 160ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      transform 260ms var(--ease-spring, cubic-bezier(0.34, 1.4, 0.64, 1)),
-      color 160ms linear;
-  }
-
-  /* Opens from the corner it hangs off, closes in half the time — the
-     asymmetry is what makes it feel answerable rather than sticky. */
-  .langbar.is-open .langbar-menu {
-    animation: langbar-in 220ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-  }
-
-  .langbar.is-closing .langbar-menu {
-    animation: langbar-out 120ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-  }
-
-  .langbar.is-open .langbar-menu li {
-    animation: langbar-item-in 180ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-    animation-delay: calc(30ms + var(--i, 0) * 18ms);
-  }
-
-  @keyframes langbar-in {
-    from { opacity: 0; transform: translateY(-8px) scale(0.94); }
-    to { opacity: 1; transform: none; }
-  }
-
-  @keyframes langbar-out {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(-4px) scale(0.97); }
-  }
-
-  @keyframes langbar-item-in {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: none; }
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::details-content { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }

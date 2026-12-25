@@ -42,6 +42,7 @@
       "label": "Input",
       "placeholder": "Paste your code here, or drop a file anywhere on the page.",
       "file": "Open file",
+      "example": "Example",
       "clear": "Clear",
       "drop": "Drop the file to load it"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Too big to show",
-      "hiddenNote": "The file is loaded and will be formatted as usual — only the preview is off, because drawing {n} lines would leave the page crawling.",
+      "hiddenNote": "The code is all here, only the preview is off.",
       "hiddenShow": "Show it anyway",
       "plainNote": "Syntax colours are off above 100 KB — the file is intact."
     },
@@ -84,8 +85,7 @@
       "day": "{n} today"
     },
     "privacy": "Your code is processed on our server and is neither stored nor written to a log.",
-    "h1": "Minify and beautify CSS, JavaScript and HTML",
-    "kicker": "Free, no account, nothing stored"
+    "h1": "Minify and beautify CSS, JavaScript and HTML"
   },
   "theme": {
     "label": "Theme",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "API documentation",
-    "limits": "Limits",
-    "privacy": "Nothing stored"
+    "limits": "Limits"
   },
   "docs": {
     "title": "API documentation",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "What this is",
-    "about1": "A CSS minifier, a JavaScript minifier and an HTML minifier in one page — and the same three in reverse, when you need to read a file that was already minified. Paste the code, drop a file on the page, or point a script at the API.",
-    "about2": "CSS and JavaScript minifiers are conservative: they drop the whitespace and comments that can go and keep what cannot, so a value like calc(100% + 5px) comes back intact. Everything, minifying and beautifying alike, runs on our server.",
-    "featuresTitle": "Why this one",
     "f1Title": "Safe by default",
     "f1Text": "No aggressive rewriting to argue with afterwards. The output is the same code, smaller — not a guess at what you meant.",
     "f2Title": "Both directions",
     "f2Text": "Minify for production, beautify to read a minified file back. Two, four spaces or a tab, whichever your project uses.",
     "f3Title": "An API, not only a page",
     "f3Text": "One POST formats a file. No key, no account, no signature — put it in a build script and forget about it.",
-    "f4Title": "Nothing is kept",
-    "f4Text": "Your code lives in memory for the length of the request and is dropped. It is not written to disk and never reaches a log.",
     "faqTitle": "Common questions",
-    "docsCta": "Read the API documentation",
-    "docsCtaHint": "Endpoints, response shapes, error codes and the rate limits."
+    "docsCta": "Read the API documentation"
   }
 }

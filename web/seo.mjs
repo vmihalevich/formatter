@@ -384,15 +384,14 @@ function softwareApplication({ dict, lang, url, description, siteName, ids }) {
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
     },
-    // What the page under the tool now claims, in the page's own words: the two
-    // operations with the languages they cover, then the four feature cards.
+    // What the page itself claims, in its own words: the two operations with the
+    // languages they cover, then the headings under the tool.
     featureList: [
       `${t(dict, 'app.mode.minify')}: ${languages}`,
       `${t(dict, 'app.mode.beautify')}: ${languages}`,
       t(dict, 'home.f1Title'),
       t(dict, 'home.f2Title'),
       t(dict, 'home.f3Title'),
-      t(dict, 'home.f4Title'),
     ],
     // The docs page in this language, written out rather than referenced: on
     // the tool page nothing else in the graph defines that node.
@@ -415,7 +414,7 @@ function softwareApplication({ dict, lang, url, description, siteName, ids }) {
 /**
  * Using the tool really is three steps, and every word of them is a string the
  * page already shows: the input pane with its placeholder, the "what to do"
- * legend with the sentence the second feature card makes of that choice, and
+ * legend with the sentence the text under the tool makes of that choice, and
  * the run button with what the output pane offers afterwards. Nothing here was
  * written for a crawler — if it had been, it would not be here.
  */

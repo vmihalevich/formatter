@@ -2,22 +2,23 @@
 <html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--SEO-->
 <!--THEME-INIT-->
+<link rel="preload" href="/assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/roboto-flex-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/tokens.css">
-<link rel="stylesheet" href="/assets/backdrop.css">
 <link rel="stylesheet" href="/assets/chrome.css">
 <link rel="stylesheet" href="/assets/docs.css">
 <script src="/assets/chrome.js" defer></script>
+<script src="/assets/docs.js" defer></script>
 </head>
 <body>
 <!--HEADER-->
 
-<main id="main" class="docs" tabindex="-1">
+<main id="main" class="docs wrap">
 
   <header class="docs-head">
-    <code class="eyebrow">/api/v1</code>
     <h1 data-i18n="docs.title">API documentation</h1>
     <p class="lead" data-i18n="docs.lead">One POST request formats a file. No key, no account, no signature — the address and a body are the whole contract.</p>
   </header>
@@ -25,7 +26,7 @@
   <nav class="toc" aria-labelledby="toc-title">
     <details class="toc-box" open>
       <summary class="toc-title" id="toc-title" data-i18n="docs.toc">On this page</summary>
-      <ol class="toc-list">
+      <ul class="toc-list">
         <li><a href="#quick-start" data-i18n="docs.quickstart.title">Quick start</a></li>
         <li><a href="#endpoints" data-i18n="docs.endpoints.title">Endpoints</a></li>
         <li><a href="#request" data-i18n="docs.request.title">Sending the code</a></li>
@@ -37,8 +38,9 @@
         <li><a href="#limits" data-i18n="docs.limits.title">Rate limits</a></li>
         <li><a href="#privacy" data-i18n="docs.privacy.title">What is kept</a></li>
         <li><a href="#faq" data-i18n="docs.faq.title">Questions</a></li>
-      </ol>
+      </ul>
     </details>
+    <script>if (!matchMedia('(min-width: 62rem)').matches) document.querySelector('.toc-box').open = false;</script>
   </nav>
 
   <div class="docs-content">
@@ -50,7 +52,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.card { padding: 8px; margin: 0 auto; }'</span> \
   <span class="t-val">https://formatter.nextwell.top/api/v1/minify/css/raw</span>
@@ -95,7 +97,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=body{margin:0;padding:0}'</span> \
   <span class="t-val">https://formatter.nextwell.top/api/v1/beautify/css</span></code></pre>
@@ -106,7 +108,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-H</span> <span class="t-str">'Content-Type: application/json'</span> \
   <span class="t-att">-d</span> <span class="t-str">'{"input":"const a=1;const b=a+1;console.log(b)"}'</span> \
@@ -118,7 +120,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-binary</span> <span class="t-val">@style.css</span> \
   <span class="t-att">-H</span> <span class="t-str">'Content-Type: text/css'</span> \
@@ -153,7 +155,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.a{color:red}'</span> \
   <span class="t-str">'https://formatter.nextwell.top/api/v1/beautify/css?indent=tab'</span></code></pre>
@@ -167,7 +169,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">JSON</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code class="l-json">{
   <span class="t-prop">"ok"</span>: <span class="t-kw">true</span>,
@@ -212,7 +214,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-s</span> <span class="t-att">--data-binary</span> <span class="t-val">@app.js</span> \
   <span class="t-att">-H</span> <span class="t-str">'Content-Type: text/javascript'</span> \
@@ -241,7 +243,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-att">-s</span> <span class="t-att">-D</span> <span class="t-val">-</span> <span class="t-att">-o</span> <span class="t-val">/dev/null</span> <span class="t-att">--data-urlencode</span> <span class="t-str">'input=.a{color:red}'</span> \
   <span class="t-val">https://formatter.nextwell.top/api/v1/minify/css</span></code></pre>
@@ -255,7 +257,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">JSON</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code class="l-json">{
   <span class="t-prop">"errors"</span>: [
@@ -313,7 +315,7 @@
       <figure class="code">
         <figcaption class="code-bar">
           <span class="code-lang">curl</span>
-          <button class="code-copy" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
+          <button class="code-copy line" type="button" data-copy><span class="c-idle" data-i18n="app.output.copy">Copy</span><span class="c-done" data-i18n="app.output.copied">Copied</span></button>
         </figcaption>
         <pre><code><span class="t-pr" aria-hidden="true">$ </span><span class="t-fn">curl</span> <span class="t-val">https://formatter.nextwell.top/api/v1/limits</span></code></pre>
       </figure>
@@ -369,72 +371,5 @@
 
 <!--FOOTER-->
 
-<script>
-(function () {
-  function done(b) { b.classList.add('is-done'); setTimeout(function () { b.classList.remove('is-done'); }, 1400); }
-  function legacy(text, b) {
-    var t = document.createElement('textarea');
-    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:-1000px;opacity:0';
-    document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); done(b); } catch (e) { /* no clipboard here */ }
-    t.remove();
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-copy]');
-    if (!b) return;
-    var text;
-    if (b.dataset.copy === 'href') text = new URL(b.getAttribute('href'), location.href).href;
-    else {
-      // the shell prompt is scenery - it never reaches the clipboard
-      var pre = b.closest('.code').querySelector('pre').cloneNode(true);
-      pre.querySelectorAll('.t-pr').forEach(function (n) { n.remove(); });
-      text = pre.textContent;
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(b); }, function () { legacy(text, b); });
-    else legacy(text, b);
-  });
-  // the sticky table head, the rail and the anchor landings all hang off the
-  // header's real height - measure it rather than trust the two-value fallback
-  var head = document.querySelector('.site-head');
-  if (head) {
-    // the rect, not offsetHeight: the border can land on a fraction of a pixel,
-    // and a rounded-up number leaves a hairline of table showing through
-    var headH = function () { document.documentElement.style.setProperty('--head-h', head.getBoundingClientRect().height + 'px'); };
-    headH();
-    if (window.ResizeObserver) new ResizeObserver(headH).observe(head);
-    else addEventListener('resize', headH);
-  }
-  // the contents start folded on a phone, open on the rail-wide screens
-  if (!matchMedia('(min-width: 62rem)').matches) document.querySelector('.toc-box').open = false;
-  // {name} left in a translated string -> the value the element declares in data-vars
-  document.querySelectorAll('[data-vars]').forEach(function (el) {
-    var v = {}, plain = el.hasAttribute('data-vars-plain');
-    el.dataset.vars.split('|').forEach(function (p) { v[p.slice(0, p.indexOf('='))] = p.slice(p.indexOf('=') + 1); });
-    var parts = el.textContent.split(/\{(\w+)\}/);
-    if (parts.length < 2) return;
-    el.textContent = parts[0];
-    for (var i = 1; i < parts.length; i += 2) {
-      var val = v[parts[i]] === undefined ? parts[i] : v[parts[i]];
-      el.append(plain ? val : Object.assign(document.createElement('code'), { textContent: val }), parts[i + 1]);
-    }
-  });
-  // the rail marks the section being read and slides its bar to it
-  var list = document.querySelector('.toc-list');
-  var links = [].slice.call(list.querySelectorAll('a'));
-  var secs = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-  var open = [];
-  if (window.IntersectionObserver) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { open[secs.indexOf(en.target)] = en.isIntersecting; });
-      var i = open.indexOf(true);
-      if (i < 0) return;
-      links.forEach(function (a, k) { a.classList.toggle('is-here', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      list.style.setProperty('--m-y', links[i].offsetTop + 'px');
-      list.style.setProperty('--m-h', links[i].offsetHeight + 'px');
-    }, { rootMargin: '0px 0px -45% 0px' });
-    secs.forEach(function (s) { if (s) io.observe(s); });
-  }
-})();
-</script>
 </body>
 </html>

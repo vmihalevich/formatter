@@ -42,6 +42,7 @@
       "label": "Kod źródłowy",
       "placeholder": "Wklej tutaj swój kod albo upuść plik w dowolnym miejscu strony.",
       "file": "Otwórz plik",
+      "example": "Przykład",
       "clear": "Wyczyść",
       "drop": "Upuść plik, aby go wczytać"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Za duży na podgląd",
-      "hiddenNote": "Plik jest wczytany i zostanie sformatowany jak zwykle — wyłączony jest tylko podgląd: wierszy w pliku {n}, a rysowanie ich zauważalnie spowolniłoby stronę.",
+      "hiddenNote": "Kod jest w całości, wyłączony jest tylko podgląd.",
       "hiddenShow": "Pokaż mimo to",
       "plainNote": "Powyżej 100 KB kolorowanie składni jest wyłączone — sam plik pozostaje nienaruszony."
     },
@@ -84,8 +85,7 @@
       "day": "{n} dzisiaj"
     },
     "privacy": "Twój kod jest przetwarzany na naszym serwerze; nie jest ani przechowywany, ani zapisywany w logach.",
-    "h1": "Minifikacja i formatowanie CSS, JavaScript i HTML",
-    "kicker": "Za darmo, bez konta, nic nie jest przechowywane"
+    "h1": "Minifikacja i formatowanie CSS, JavaScript i HTML"
   },
   "theme": {
     "label": "Motyw",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "Dokumentacja API",
-    "limits": "Limity",
-    "privacy": "Nic nie jest przechowywane"
+    "limits": "Limity"
   },
   "docs": {
     "title": "Dokumentacja API",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Czym to jest",
-    "about1": "Minifikator CSS, minifikator JavaScript i minifikator HTML na jednej stronie — i te same trzy w drugą stronę, gdy trzeba przeczytać plik, który już zminifikowano. Wklej kod, upuść plik na stronę albo skieruj na API swój skrypt.",
-    "about2": "Minifikatory CSS i JavaScript są ostrożne: usuwają białe znaki i komentarze, które można usunąć, a zachowują te, których nie można, więc wartość taka jak calc(100% + 5px) wraca nietknięta. Wszystko — i minifikacja, i formatowanie — działa na naszym serwerze.",
-    "featuresTitle": "Dlaczego ten",
     "f1Title": "Bezpiecznie domyślnie",
     "f1Text": "Żadnego agresywnego przepisywania, z którym trzeba by się potem spierać. Na wyjściu ten sam kod, tylko mniejszy — a nie zgadywanie, o co ci chodziło.",
     "f2Title": "W obie strony",
     "f2Text": "Zminifikuj na produkcję, sformatuj, aby przeczytać zminifikowany plik. Dwie spacje, cztery albo tabulator — jak przyjęto w twoim projekcie.",
     "f3Title": "API, nie tylko strona",
     "f3Text": "Jedno żądanie POST formatuje plik. Bez klucza, bez konta, bez podpisu — wstaw je do skryptu budowania i zapomnij.",
-    "f4Title": "Nic nie zostaje",
-    "f4Text": "Twój kod żyje w pamięci przez czas trwania żądania i znika. Nie jest zapisywany na dysk i nigdy nie trafia do logów.",
     "faqTitle": "Częste pytania",
-    "docsCta": "Przeczytaj dokumentację API",
-    "docsCtaHint": "Endpointy, postacie odpowiedzi, kody błędów i limity żądań."
+    "docsCta": "Przeczytaj dokumentację API"
   }
 }

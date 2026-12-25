@@ -3,6 +3,7 @@
 // boot, and the operating system's own page cache is better at this than
 // anything worth writing here.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -30,12 +31,32 @@ function contentType(file) {
   return TYPES.get(path.extname(file).toLowerCase()) || 'application/octet-stream';
 }
 
-// The pages are rebuilt on every deploy and their asset URLs carry no hash, so
-// a long max-age would strand somebody on yesterday's stylesheet. A short window
-// plus revalidation costs one conditional request and never lies.
-function cacheControl(file) {
+const hashes = new Map(); // file -> { mtimeMs, hash }
+
+/** The build's `?v=`: the head of the SHA-256 of the uncompressed file. */
+async function contentHash(file, stat) {
+  const known = hashes.get(file);
+  if (known?.mtimeMs === stat.mtimeMs) return known.hash;
+  const hash = createHash('sha256').update(await fsp.readFile(file)).digest('hex').slice(0, 8);
+  hashes.set(file, { mtimeMs: stat.mtimeMs, hash });
+  return hash;
+}
+
+// A year only for the exact version asked for: a stale `?v=` that cached today's
+// bytes would come back wrong after a rollback.
+async function cacheControl(file, stat, version) {
   if (file.endsWith('.html')) return 'no-cache';
+  if (version && version === await contentHash(file, stat)) return 'public, max-age=31536000, immutable';
   return 'public, max-age=3600, must-revalidate';
+}
+
+const PACKED = [['br', '.br'], ['gzip', '.gz']];
+
+/** The encodings a client takes, leaving out any it refuses with q=0. */
+function accepted(header) {
+  return new Set(String(header || '').toLowerCase().split(',')
+    .filter((part) => !/;\s*q=0(?:\.0*)?\s*$/.test(part))
+    .map((part) => part.split(';')[0].trim()));
 }
 
 function resolveInDist(urlPath) {
@@ -74,8 +95,9 @@ async function statFile(target) {
   }
 }
 
-export async function serveStatic(req, res, urlPath) {
-  const target = resolveInDist(urlPath);
+export async function serveStatic(req, res, urlPath, version) {
+  // The packed copies are an encoding of their neighbour, not files of the site.
+  const target = /\.(?:br|gz)$/.test(urlPath) ? null : resolveInDist(urlPath);
   if (!target) {
     sendError(res, 404, 'No such path.');
     return;
@@ -104,21 +126,33 @@ export async function serveStatic(req, res, urlPath) {
     return;
   }
 
-  const { file, stat } = found;
-  const etag = `W/"${stat.size.toString(16)}-${stat.mtimeMs.toString(16)}"`;
+  const { file } = found;
+  const wanted = accepted(req.headers['accept-encoding']);
+  let body = found;
+  let encoding = null;
+  for (const [name, ext] of PACKED) {
+    const packed = wanted.has(name) ? await statFile(file + ext) : null;
+    if (packed) { body = packed; encoding = name; break; }
+  }
 
-  if (req.headers['if-none-match'] === etag) {
-    res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl(file) });
+  const headers = {
+    'Cache-Control': await cacheControl(file, found.stat, version),
+    ETag: `W/"${body.stat.size.toString(16)}-${body.stat.mtimeMs.toString(16)}"`,
+    Vary: 'Accept-Encoding',
+  };
+
+  if (req.headers['if-none-match'] === headers.ETag) {
+    res.writeHead(304, headers);
     res.end();
     return;
   }
 
   res.writeHead(200, {
+    ...headers,
     'Content-Type': contentType(file),
-    'Content-Length': stat.size,
-    'Cache-Control': cacheControl(file),
-    ETag: etag,
+    'Content-Length': body.stat.size,
     'X-Content-Type-Options': 'nosniff',
+    ...(encoding && { 'Content-Encoding': encoding }),
   });
 
   if (req.method === 'HEAD') {
@@ -126,7 +160,7 @@ export async function serveStatic(req, res, urlPath) {
     return;
   }
 
-  const stream = fs.createReadStream(file);
+  const stream = fs.createReadStream(body.file);
   stream.on('error', () => res.destroy());
   stream.pipe(res);
 }

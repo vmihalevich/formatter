@@ -10,12 +10,12 @@ request and dropped — never written to disk, never logged.
 
 ## The two pages
 
-`/` is the tool, the half written for people: pick CSS, JavaScript or HTML, pick
-minify or beautify, pick an indent if beautifying, paste code or drop a file, run
-it, then copy or download the result. Under the tool the page explains itself —
-what the service is, four cards (conservative
-output, both directions, an API and not only a page, nothing kept), five common
-questions, and a link to the documentation.
+`/` is the tool, the half written for people: pick minify or beautify, paste code
+or drop a file, then copy or download the result and see how much was saved. A
+pasted, dropped or opened file is recognised as CSS, JavaScript or HTML and
+formatted at once; typed code waits for the button. Under the tool are three
+short notes (conservative output, both directions, an API and not only a page),
+five common questions and a link to the documentation.
 
 `/docs/` is the same API written for people. This file and `llms-full.txt` are
 its machine-readable half; `llms-full.txt` is the complete contract, and nothing

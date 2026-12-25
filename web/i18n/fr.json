@@ -42,6 +42,7 @@
       "label": "Entrée",
       "placeholder": "Collez votre code ici, ou déposez un fichier n’importe où sur la page.",
       "file": "Ouvrir un fichier",
+      "example": "Exemple",
       "clear": "Effacer",
       "drop": "Déposez le fichier pour le charger"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Trop gros pour l’aperçu",
-      "hiddenNote": "Le fichier est chargé et sera formaté comme d’habitude — seul l’aperçu est désactivé, car dessiner {n} lignes rendrait la page poussive.",
+      "hiddenNote": "Le code est complet, seul l’aperçu est désactivé.",
       "hiddenShow": "Afficher quand même",
       "plainNote": "Au-delà de 100 Ko, la coloration syntaxique est désactivée — le fichier, lui, est intact."
     },
@@ -84,8 +85,7 @@
       "day": "{n} aujourd’hui"
     },
     "privacy": "Votre code est traité sur notre serveur ; il n’est ni conservé ni écrit dans un journal.",
-    "h1": "Minifier et formater du CSS, du JavaScript et du HTML",
-    "kicker": "Gratuit, sans compte, rien n’est conservé"
+    "h1": "Minifier et formater du CSS, du JavaScript et du HTML"
   },
   "theme": {
     "label": "Thème",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "Documentation de l’API",
-    "limits": "Limites",
-    "privacy": "Rien de conservé"
+    "limits": "Limites"
   },
   "docs": {
     "title": "Documentation de l’API",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Ce que c’est",
-    "about1": "Un minificateur CSS, un minificateur JavaScript et un minificateur HTML sur une même page — et les mêmes trois dans l’autre sens, quand il faut relire un fichier déjà minifié. Collez le code, déposez un fichier sur la page, ou pointez un script vers l’API.",
-    "about2": "Les minificateurs CSS et JavaScript sont prudents : ils suppriment les espaces et commentaires qui peuvent l’être et conservent ceux qui ne le peuvent pas, si bien qu’une valeur comme calc(100% + 5px) revient intacte. Tout — minification comme formatage — s’exécute sur notre serveur.",
-    "featuresTitle": "Pourquoi celui-ci",
     "f1Title": "Prudent par défaut",
     "f1Text": "Pas de réécriture agressive à contester ensuite. La sortie, c’est le même code en plus petit — pas une supposition sur ce que vous vouliez dire.",
     "f2Title": "Dans les deux sens",
     "f2Text": "Minifiez pour la production, formatez pour relire un fichier minifié. Deux espaces, quatre, ou une tabulation, selon ce qu’utilise votre projet.",
     "f3Title": "Une API, pas seulement une page",
     "f3Text": "Un seul POST formate un fichier. Pas de clé, pas de compte, pas de signature — mettez-le dans un script de build et n’y pensez plus.",
-    "f4Title": "Rien n’est conservé",
-    "f4Text": "Votre code reste en mémoire le temps de la requête, puis il est abandonné. Il n’est pas écrit sur disque et n’atteint jamais un journal.",
     "faqTitle": "Questions fréquentes",
-    "docsCta": "Lire la documentation de l’API",
-    "docsCtaHint": "Points de terminaison, formes des réponses, codes d’erreur et limites de débit."
+    "docsCta": "Lire la documentation de l’API"
   }
 }

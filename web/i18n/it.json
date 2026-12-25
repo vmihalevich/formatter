@@ -42,6 +42,7 @@
       "label": "Input",
       "placeholder": "Incolla qui il tuo codice, oppure trascina un file in un punto qualsiasi della pagina.",
       "file": "Apri file",
+      "example": "Esempio",
       "clear": "Svuota",
       "drop": "Rilascia il file per caricarlo"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Troppo grande per l’anteprima",
-      "hiddenNote": "Il file è caricato e verrà formattato come sempre — è disattivata solo l’anteprima, perché disegnare {n} righe appesantirebbe la pagina.",
+      "hiddenNote": "Il codice c’è tutto, è disattivata solo l’anteprima.",
       "hiddenShow": "Mostra comunque",
       "plainNote": "Oltre i 100 KB la colorazione della sintassi è disattivata — il file resta intatto."
     },
@@ -84,8 +85,7 @@
       "day": "{n} oggi"
     },
     "privacy": "Il tuo codice viene elaborato sul nostro server e non viene né conservato né scritto in un log.",
-    "h1": "Minificare e formattare CSS, JavaScript e HTML",
-    "kicker": "Gratis, senza account, niente viene conservato"
+    "h1": "Minificare e formattare CSS, JavaScript e HTML"
   },
   "theme": {
     "label": "Tema",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "Documentazione dell’API",
-    "limits": "Limiti",
-    "privacy": "Niente conservato"
+    "limits": "Limiti"
   },
   "docs": {
     "title": "Documentazione dell’API",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Che cos’è",
-    "about1": "Un minificatore CSS, un minificatore JavaScript e un minificatore HTML in un’unica pagina — e gli stessi tre al contrario, quando serve rileggere un file già minificato. Incolla il codice, trascina un file sulla pagina oppure punta uno script all’API.",
-    "about2": "I minificatori di CSS e JavaScript sono prudenti: tolgono spazi e commenti che si possono togliere e mantengono ciò che non si può, così un valore come calc(100% + 5px) torna intatto. Tutto — minificazione e formattazione — gira sul nostro server.",
-    "featuresTitle": "Perché proprio questo",
     "f1Title": "Sicuro di default",
     "f1Text": "Nessuna riscrittura aggressiva con cui litigare dopo. L’output è lo stesso codice, più piccolo — non un’ipotesi su che cosa volevi dire.",
     "f2Title": "In entrambe le direzioni",
     "f2Text": "Minifica per la produzione, formatta per rileggere un file minificato. Due spazi, quattro oppure una tabulazione, a seconda di quello che usa il tuo progetto.",
     "f3Title": "Un’API, non solo una pagina",
     "f3Text": "Un POST formatta un file. Nessuna chiave, nessun account, nessuna firma — mettilo in uno script di build e dimenticatene.",
-    "f4Title": "Non resta niente",
-    "f4Text": "Il tuo codice resta in memoria per la durata della richiesta e poi viene scartato. Non viene scritto su disco e non arriva mai in un log.",
     "faqTitle": "Domande frequenti",
-    "docsCta": "Leggi la documentazione dell’API",
-    "docsCtaHint": "Endpoint, forme delle risposte, codici di errore e i limiti di frequenza."
+    "docsCta": "Leggi la documentazione dell’API"
   }
 }

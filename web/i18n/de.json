@@ -42,6 +42,7 @@
       "label": "Eingabe",
       "placeholder": "Füge deinen Code hier ein oder lege eine Datei irgendwo auf der Seite ab.",
       "file": "Datei öffnen",
+      "example": "Beispiel",
       "clear": "Leeren",
       "drop": "Datei ablegen, um sie zu laden"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Zu groß für die Vorschau",
-      "hiddenNote": "Die Datei ist geladen und wird wie gewohnt formatiert — nur die Vorschau ist aus, weil {n} Zeilen zu zeichnen die Seite zäh machen würde.",
+      "hiddenNote": "Der Code ist vollständig da, nur die Vorschau ist aus.",
       "hiddenShow": "Trotzdem anzeigen",
       "plainNote": "Ab 100 KB ist die Syntaxhervorhebung aus — die Datei selbst bleibt unverändert."
     },
@@ -84,8 +85,7 @@
       "day": "{n} heute"
     },
     "privacy": "Dein Code wird auf unserem Server verarbeitet und weder gespeichert noch in ein Log geschrieben.",
-    "h1": "CSS, JavaScript und HTML minifizieren und formatieren",
-    "kicker": "Kostenlos, ohne Konto, nichts wird gespeichert"
+    "h1": "CSS, JavaScript und HTML minifizieren und formatieren"
   },
   "theme": {
     "label": "Design",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "API-Dokumentation",
-    "limits": "Limits",
-    "privacy": "Nichts gespeichert"
+    "limits": "Limits"
   },
   "docs": {
     "title": "API-Dokumentation",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Worum es geht",
-    "about1": "Ein CSS-Minifier, ein JavaScript-Minifier und ein HTML-Minifier auf einer einzigen Seite — und dieselben drei rückwärts, wenn du eine schon minifizierte Datei wieder lesen musst. Code einfügen, eine Datei auf der Seite ablegen oder ein Skript auf die API richten.",
-    "about2": "CSS- und JavaScript-Minifizierer arbeiten bewusst zurückhaltend: Sie entfernen Whitespace und Kommentare, die weg können, und behalten, was bleiben muss, sodass ein Wert wie calc(100% + 5px) unversehrt zurückkommt. Alles — Minifizieren wie Formatieren — läuft auf unserem Server.",
-    "featuresTitle": "Warum dieser Dienst",
     "f1Title": "Sicher von Haus aus",
     "f1Text": "Kein aggressives Umschreiben, über das du dich hinterher streiten musst. Die Ausgabe ist derselbe Code, nur kleiner — keine Vermutung darüber, was du gemeint hast.",
     "f2Title": "Beide Richtungen",
     "f2Text": "Minifizieren für die Produktion, formatieren, um eine minifizierte Datei wieder zu lesen. Zwei Leerzeichen, vier oder ein Tabulator — je nachdem, was dein Projekt verwendet.",
     "f3Title": "Eine API, nicht nur eine Seite",
     "f3Text": "Ein POST formatiert eine Datei. Kein Schlüssel, kein Konto, keine Signatur — pack es in ein Build-Skript und vergiss es wieder.",
-    "f4Title": "Nichts wird aufbewahrt",
-    "f4Text": "Dein Code liegt für die Dauer der Anfrage im Speicher und wird danach verworfen. Er wird nicht auf die Platte geschrieben und landet nie in einem Log.",
     "faqTitle": "Häufige Fragen",
-    "docsCta": "Die API-Dokumentation lesen",
-    "docsCtaHint": "Endpunkte, Antwortformate, Fehlercodes und die Ratenbegrenzungen."
+    "docsCta": "Die API-Dokumentation lesen"
   }
 }

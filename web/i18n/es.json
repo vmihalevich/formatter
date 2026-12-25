@@ -42,6 +42,7 @@
       "label": "Entrada",
       "placeholder": "Pega aquí tu código, o suelta un archivo en cualquier parte de la página.",
       "file": "Abrir archivo",
+      "example": "Ejemplo",
       "clear": "Limpiar",
       "drop": "Suelta el archivo para cargarlo"
     },
@@ -54,7 +55,7 @@
     },
     "editor": {
       "hiddenTitle": "Demasiado grande para mostrarlo",
-      "hiddenNote": "El archivo está cargado y se formateará como siempre — solo está desactivada la vista previa, porque dibujar {n} líneas dejaría la página muy lenta.",
+      "hiddenNote": "El código está completo; solo se ha desactivado la vista previa.",
       "hiddenShow": "Mostrarlo igualmente",
       "plainNote": "Por encima de 100 KB se desactiva el coloreado de sintaxis — el archivo queda intacto."
     },
@@ -84,8 +85,7 @@
       "day": "{n} hoy"
     },
     "privacy": "Tu código se procesa en nuestro servidor y no se almacena ni se escribe en ningún registro.",
-    "h1": "Minifica y embellece CSS, JavaScript y HTML",
-    "kicker": "Gratis, sin cuenta, sin nada almacenado"
+    "h1": "Minifica y embellece CSS, JavaScript y HTML"
   },
   "theme": {
     "label": "Tema",
@@ -99,8 +99,7 @@
   },
   "footer": {
     "docs": "Documentación de la API",
-    "limits": "Límites",
-    "privacy": "Nada se almacena"
+    "limits": "Límites"
   },
   "docs": {
     "title": "Documentación de la API",
@@ -221,20 +220,13 @@
     }
   },
   "home": {
-    "aboutTitle": "Qué es esto",
-    "about1": "Un minificador de CSS, uno de JavaScript y uno de HTML en una sola página, y los mismos tres al revés cuando necesitas leer un archivo que ya venía minificado. Pega el código, suelta un archivo en la página o apunta un script a la API.",
-    "about2": "Los minificadores de CSS y JavaScript son prudentes: quitan los espacios y comentarios que se pueden quitar y conservan los que no, así que un valor como calc(100% + 5px) vuelve intacto. Todo, tanto minificar como embellecer, se ejecuta en nuestro servidor.",
-    "featuresTitle": "Por qué este y no otro",
     "f1Title": "Seguro por defecto",
     "f1Text": "Sin reescrituras agresivas con las que discutir después. La salida es el mismo código, más pequeño; no una suposición de lo que querías decir.",
     "f2Title": "En los dos sentidos",
     "f2Text": "Minifica para producción y embellece para volver a leer un archivo minificado. Dos espacios, cuatro o un tabulador, lo que use tu proyecto.",
     "f3Title": "Una API, no solo una página",
     "f3Text": "Un solo POST formatea un archivo. Sin clave, sin cuenta, sin firma: ponlo en un script de compilación y olvídate.",
-    "f4Title": "No se guarda nada",
-    "f4Text": "Tu código vive en memoria mientras dura la petición y luego se descarta. No se escribe en disco ni llega nunca a un registro.",
     "faqTitle": "Preguntas frecuentes",
-    "docsCta": "Lee la documentación de la API",
-    "docsCtaHint": "Endpoints, formatos de respuesta, códigos de error y los límites de peticiones."
+    "docsCta": "Lee la documentación de la API"
   }
 }

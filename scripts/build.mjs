@@ -12,13 +12,17 @@
 //   loud     - every page is rendered in memory first. If anything is wrong we
 //              report *all* of it and exit non-zero without touching dist/, so
 //              a broken build never half-replaces a working one.
-//   fast     - no dependencies, no parsing library, one pass per page.
+//   fast     - no parsing library, one pass per page.
 //
-// Zero dependencies by design: node:fs, node:path, node:url only.
+// The stylesheets and scripts go through the service's own minifier.
 
 import { readFile, writeFile, mkdir, rm, readdir, copyFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { brotliCompress, gzip, constants as zlib } from 'node:zlib';
+import { minifyLocal } from '../src/engines/local.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const WEB = path.join(ROOT, 'web');
@@ -328,11 +332,23 @@ function substituteI18n(html, dict, where) {
         continue;
       }
       owned.push({ ...range, key: textKey });
-      edits.push({ start: range.start, end: range.end, text: escapeText(value) });
+      edits.push({ start: range.start, end: range.end, text: withVars(escapeText(value), attrs) });
     }
   }
 
   return applyEdits(html, edits);
+}
+
+/** {name} in a translation -> the value the element declares in data-vars,
+ *  set as code unless data-vars-plain is there too. */
+function withVars(text, attrs) {
+  const spec = attrs.get('data-vars')?.value;
+  if (!spec) return text;
+  const vars = new Map(spec.split('|').map((pair) => [pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)]));
+  return text.replace(/\{(\w+)\}/g, (whole, name) => {
+    if (!vars.has(name)) return whole;
+    return attrs.has('data-vars-plain') ? vars.get(name) : `<code>${vars.get(name)}</code>`;
+  });
 }
 
 function missingKeyMessage(where, key, value, at) {
@@ -367,60 +383,80 @@ const LANG_FLAGS = {
   fr: 'fr', de: 'de', uk: 'ua', zh: 'cn', ja: 'jp', ko: 'kr',
 };
 
-function flagImg(code, extraClass) {
-  const cls = extraClass ? 'langbar-flag ' + extraClass : 'langbar-flag';
+function flagImg(code) {
   // Decorative: the language name is right beside it in every row.
-  return '<img class="' + cls + '" src="/flags/' + LANG_FLAGS[code]
+  return '<img class="langbar-flag" src="/flags/' + LANG_FLAGS[code]
     + '.svg" alt="" width="20" height="15" loading="lazy" decoding="async">';
 }
 
 function langSwitcher(pageId, lang) {
   const items = LANGS.map((code) => {
     const current = code === lang;
-    const cls = current ? 'langbar-item is-current' : 'langbar-item';
-    return (
-      `    <li><a class="${cls}" role="option" aria-selected="${current}"\n`
-      + `           hreflang="${code}" lang="${code}" href="${pageUrl(pageId, code)}">`
-      + `${flagImg(code)}<span class="langbar-name">${escapeText(LANG_NAMES[code])}</span>`
-      + `<span class="langbar-tick" aria-hidden="true"></span></a></li>`
-    );
+    return `    <li role="none"><a class="langbar-item${current ? ' is-current' : ''}" role="option" aria-selected="${current}"`
+      + ` hreflang="${code}" lang="${code}" href="${pageUrl(pageId, code)}">`
+      + `${flagImg(code)}<span class="langbar-name">${escapeText(LANG_NAMES[code])}</span></a></li>`;
   }).join('\n');
 
-  return (
-    `<div class="langbar" data-langbar>\n`
-    + `  <button class="langbar-btn" type="button" aria-haspopup="listbox" aria-expanded="false">\n`
-    + `    ${flagImg(lang, 'langbar-btn-flag')}`
-    + `<span data-langbar-current>${escapeText(LANG_NAMES[lang])}</span>\n`
-    + `  </button>\n`
-    + `  <ul class="langbar-menu" role="listbox" hidden>\n`
-    + `${items}\n`
-    + `  </ul>\n`
-    + `</div>`
-  );
+  return `<div class="langbar" data-langbar>
+  <button class="langbar-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span>${lang.toUpperCase()}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5l6 6 6-6"/></svg>
+  </button>
+  <ul class="langbar-menu" role="listbox">
+${items}
+  </ul>
+</div>`;
 }
 
 // ---------------------------------------------------------------------------
 // asset versions
 
-/* Eight hex characters of a sha-256 over the file: enough that two different
- * builds never collide in practice, short enough to read in a network log. */
-async function hashAssets(dir) {
-  const { createHash } = await import('node:crypto');
-  const versions = new Map();
-  const walk = async (base, prefix) => {
-    const entries = await readdir(base, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(base, entry.name);
-      const url = prefix + '/' + entry.name;
-      if (entry.isDirectory()) await walk(full, url);
-      else {
-        const body = await readFile(full);
-        versions.set('/assets' + url, createHash('sha256').update(body).digest('hex').slice(0, 8));
+/* Eight hex characters of a sha-256 over the served bytes. src/http/static.mjs
+ * computes the same value to decide what may be cached for good. */
+const versionOf = (body) => createHash('sha256').update(body).digest('hex').slice(0, 8);
+
+/** Every file of web/assets as it will be served: url -> { body, version }. */
+async function loadAssets(dir) {
+  const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile() && !IGNORED_FILES.has(entry.name))
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+    // Fonts first: a stylesheet carries the versions of the fonts it names.
+    .sort((a, b) => Number(/\.(?:css|js)$/.test(a)) - Number(/\.(?:css|js)$/.test(b)) || (a < b ? -1 : 1));
+
+  const assets = new Map();
+  for (const name of files) {
+    let body = await readFile(path.join(dir, name));
+    const type = /\.(css|js)$/.exec(name)?.[1];
+    if (type) {
+      let text = body.toString('utf8');
+      if (type === 'css') {
+        text = text.replace(/url\('(?!data:)([^'?#]+)'\)/g, (whole, url) => {
+          const asset = assets.get(path.posix.join('/assets', path.posix.dirname(name), url));
+          if (!asset) { fail(`web/assets/${name}: ${url} does not exist`); return whole; }
+          return `url('${url}?v=${asset.version}')`;
+        });
       }
+      body = Buffer.from((await minifyLocal(type, text)).output);
     }
-  };
-  await walk(dir, '');
-  return versions;
+    assets.set(`/assets/${name}`, { body, version: versionOf(body) });
+  }
+  return assets;
+}
+
+const PACKABLE = /\.(?:html|css|js|svg|txt|xml|webmanifest)$/;
+
+/** Writes .br and .gz beside every text file that gets smaller by it. */
+async function packTree(dir) {
+  const names = (await readdir(dir, { recursive: true })).filter((name) => PACKABLE.test(name));
+  await Promise.all(names.map(async (name) => {
+    const file = path.join(dir, name);
+    const raw = await readFile(file);
+    const packed = [
+      ['.br', await promisify(brotliCompress)(raw, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11, [zlib.BROTLI_PARAM_SIZE_HINT]: raw.length } })],
+      ['.gz', await promisify(gzip)(raw, { level: 9 })],
+    ];
+    for (const [ext, body] of packed) if (body.length < raw.length) await writeFile(file + ext, body);
+  }));
+  return names.length;
 }
 
 /* The site is served under a path prefix (seo.BASE), so every root-relative
@@ -430,11 +466,11 @@ function rebase(html, base) {
   return html.replace(/((?:src|href|action)=")\/(?!\/)/g, `$1${base}/`);
 }
 
-function versionAssets(html, versions) {
+function versionAssets(html, assets) {
   // Only the src/href we wrote ourselves; a URL that already carries a query is
   // left alone rather than guessed at.
   return html.replace(/(src|href)="(\/assets\/[^"?#]+)"/g, (whole, attr, url) => {
-    const version = versions.get(url);
+    const version = assets.get(url)?.version;
     return version ? `${attr}="${url}?v=${version}"` : whole;
   });
 }
@@ -521,7 +557,7 @@ async function copyTree(src, dest) {
 async function writeOut(relPath, content) {
   const file = path.join(DIST, relPath);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, content, 'utf8');
+  await writeFile(file, content);
 }
 
 // ---------------------------------------------------------------------------
@@ -553,20 +589,16 @@ async function main() {
   const seo = await loadSeo();
   const dicts = await loadDictionaries();
 
-  // Templates and partials are read once and reused for all 24 renders.
-  // Asset URLs carry a hash of their own contents. Without it a deploy leaves
-  // every returning visitor on the stylesheet and the script they already had
-  // — which is not a hypothetical: it cost an afternoon of chasing a fix that
-  // was already live and simply not being fetched.
-  const assetVersions = await hashAssets(path.join(WEB, 'assets'));
+  const assets = await loadAssets(path.join(WEB, 'assets'));
 
+  // Templates and partials are read once and reused for all 24 renders.
   const templates = new Map();
   for (const page of PAGES) {
     templates.set(page.id, await readText(path.join(WEB, 'template', page.template)));
   }
   const header = await readText(path.join(WEB, 'template', 'partials', 'header.html'));
   const footer = await readText(path.join(WEB, 'template', 'partials', 'footer.html'));
-  const themeInit = await readText(path.join(WEB, 'assets', 'theme-init.js'));
+  const themeInit = assets.get('/assets/theme-init.js').body.toString('utf8');
 
   for (const page of PAGES) {
     const source = templates.get(page.id);
@@ -620,7 +652,7 @@ async function main() {
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
 
-  for (const item of rendered) await writeOut(item.path, rebase(versionAssets(item.html, assetVersions), seo.BASE));
+  for (const item of rendered) await writeOut(item.path, rebase(versionAssets(item.html, assets), seo.BASE));
 
   for (const lang of LANGS) {
     const pages = rendered.filter((r) => r.lang === lang);
@@ -628,7 +660,9 @@ async function main() {
     process.stdout.write(`  ${lang.padEnd(3)} ${String(pages.length).padStart(2)} pages  ${urls}\n`);
   }
 
-  const assetCount = await copyTree(path.join(WEB, 'assets'), path.join(DIST, 'assets'));
+  // theme-init.js lives inside the pages.
+  assets.delete('/assets/theme-init.js');
+  for (const [url, asset] of assets) await writeOut(url, asset.body);
   const publicCount = await copyTree(path.join(ROOT, 'public'), DIST);
 
   const artefacts = [
@@ -642,10 +676,13 @@ async function main() {
     await writeOut(name, content);
   }
 
+  const packedCount = await packTree(DIST);
+
   process.stdout.write(
-    `\n  assets  ${assetCount} files -> dist/assets\n` +
+    `\n  assets  ${assets.size} files -> dist/assets\n` +
       `  public  ${publicCount} files -> dist\n` +
-      `  seo     ${artefacts.map(([n]) => n).join(' ')}\n`
+      `  seo     ${artefacts.map(([n]) => n).join(' ')}\n` +
+      `  packed  ${packedCount} files as .br and .gz\n`
   );
 
   for (const message of warnings) process.stdout.write(`  ! ${message}\n`);

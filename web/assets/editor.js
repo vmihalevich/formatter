@@ -1,65 +1,20 @@
-/* editor.js — the code editor component.
+/* The code editor component.
 
    window.FormatterEditor.attach(textarea, { language, readOnly })
-     -> { setLanguage(lang), setValue(text), getValue(), focus(), destroy() }
+     -> { setLanguage(lang), setWrap(on), setValue(text), getValue(), focus() }
 
-   A <textarea> stays the source of truth. Selection, undo, IME, spell control,
-   form semantics and every phone-keyboard behaviour survive because the element
-   the browser knows how to edit is still an element the browser knows how to
-   edit — all of which a contenteditable would throw away. The colours are
-   painted by a <pre><code> lying underneath, and the textarea's own text is
-   made transparent so the two layers read as one control.
+   The textarea stays the source of truth, so selection, undo, IME and phone
+   keyboards keep working. The colours are a <pre> painted under it and moved by
+   the textarea's scroll offset; the two layers share every font metric.
 
-   Everything here exists to keep those layers on the same pixel:
-
-   - the code layer copies the textarea's computed font, size, letter-spacing,
-     tab-size and padding at attach time, so any page CSS is followed rather
-     than guessed at (and the padding it copies is border + padding, because
-     the code layer is positioned against the textarea's border box);
-   - the line-height is rounded to a whole pixel and written to both layers, so
-     fractional line boxes cannot drift apart a hundred lines down;
-   - the code layer is translated by the textarea's scrollLeft/scrollTop on
-     every scroll, rather than being scrolled itself: a transform takes the
-     fractional offset exactly, and cannot disagree about how far a scroll
-     container is allowed to go.
-
-   Two hard rules:
-
-   - Everything that reaches the highlight layer is escaped first. It is built
-     with innerHTML, so a file containing <script> must render as text, always.
-   - Size is answered in two steps, because a pasted megabyte must never freeze
-     the tab. Above MAX_CHARS the tokenisers are switched off and the component
-     is a plain textarea with a small note. Above MAX_CHARS or MAX_LINES the
-     content is not drawn at all: the textarea leaves the layout and a panel
-     offers to show it anyway. The value never moves either way — the page goes
-     on formatting, copying and downloading it in full.
-
-   No dependency, no framework, nothing fetched: the CSP is default-src 'self'
-   and this file is a few tens of kilobytes on purpose.
-
-   Token classes map one to one onto the --syn-* tokens in tokens.css:
-     sy-cm comment   sy-st string   sy-nu number   sy-kw keyword   sy-nm name
-     sy-pr prop      sy-pu punct    sy-tg tag      sy-at attr      sy-vl value
-   Plain text carries no span at all — it inherits --syn-plain, which keeps the
-   generated HTML roughly the size of the source instead of a multiple of it.
-*/
+   Everything that reaches the painted layer is escaped first: it is built with
+   innerHTML, and a file containing <script> has to render as text. */
 'use strict';
 
 (function (window, document) {
-  /* Past this many characters the editor degrades to a plain textarea. 100 KB
-     of source is already an unusual paste; a megabyte is a denial of service
-     against your own tab. */
+  /* Above either limit the file is not drawn: laying it out would freeze the
+     tab. 5 000 short lines cost about what 100 KB of long ones does. */
   var MAX_CHARS = 100 * 1024;
-  /* The second half of the same limit, for the shape the first half misses:
-     many lines carrying few characters each. Measured in Chrome on this site's
-     own CSS — highlighted render, which is what a file under the byte limit
-     gets: 36 KB in 2 000 lines costs 87 ms, the same 36 KB in 200 lines costs
-     71 ms, and 100 KB in 4 544 lines costs 153 ms. So a line box is real but
-     modest, and 100 KB of ordinary code is already ~4 500 lines: a 2 000-line
-     cap would fire on almost every real file long before the byte cap ever
-     did, and would withhold beautifier output that renders in under a tenth of
-     a second. 5 000 lines is the count that costs what 100 KB costs, which is
-     the point of having both. */
   var MAX_LINES = 5000;
   var DEBOUNCE_MS = 30;
   var MAX_DEBOUNCE_MS = 250;
@@ -67,17 +22,12 @@
      the string would be larger than the file. */
   var MAX_GUTTER_LINES = 50000;
 
-  /* English fallbacks, used only when the page passes nothing. Translated
-     strings arrive as data-attributes on the textarea; editor.js never reads
-     the dictionary itself.
-
-     Three placeholders are substituted, so the copy cannot drift away from the
-     constants above: {n} is this file's line count, {size} and {lines} are the
-     two thresholds. A string that uses none of them is passed through as it is. */
+  /* Fallbacks; the page passes translated strings as data-attributes on the
+     textarea. */
   var TEXT = {
-    plainNote: 'Highlighting is off — over {size}',
+    plainNote: 'Syntax colours are off for a file this large.',
     hiddenTitle: 'Too large to show',
-    hiddenNote: '{n} lines. Above {size} or {lines} lines the editor stops drawing the file, so the page stays responsive. It is still formatted, copied and downloaded in full.',
+    hiddenNote: 'The code is all here, only the preview is off.',
     hiddenShow: 'Show it anyway'
   };
 
@@ -687,24 +637,6 @@
     return n;
   }
 
-  /* Grouped the way the page's own language groups numbers — the counts are the
-     one part of a note editor.js fills in itself. */
-  var numberFormat = null;
-  function formatCount(n) {
-    if (numberFormat === null) {
-      try {
-        numberFormat = new Intl.NumberFormat(document.documentElement.lang || undefined);
-      } catch (e) { numberFormat = false; }
-    }
-    return numberFormat ? numberFormat.format(n) : String(n);
-  }
-
-  function fillLimits(s) {
-    return String(s)
-      .split('{size}').join(Math.round(MAX_CHARS / 1024) + ' KB')
-      .split('{lines}').join(formatCount(MAX_LINES));
-  }
-
   function normLang(lang) {
     lang = String(lang || '').toLowerCase();
     if (lang === 'javascript') lang = 'js';
@@ -761,7 +693,7 @@
 
     var note = document.createElement('p');
     note.className = 'fe-note';
-    note.textContent = fillLimits(textPlainNote);
+    note.textContent = textPlainNote;
     note.hidden = true;
 
     /* What stands in for the file when it is too large to draw. It replaces the
@@ -777,7 +709,7 @@
     panelNote.className = 'fe-panel-note';
     var showBtn = document.createElement('button');
     showBtn.type = 'button';
-    showBtn.className = 'fe-show';
+    showBtn.className = 'fe-show line';
     showBtn.textContent = textHiddenShow;
     panel.appendChild(panelTitle);
     panel.appendChild(panelNote);
@@ -797,8 +729,7 @@
 
     /* ---- metrics ---- */
 
-    var savedLineHeight = ta.style.lineHeight;
-    var plain = false, withheld = false, revealed = false;
+    var plain = false, withheld = false, revealed = false, wrapped = false, empty = null;
     var lastCount = -1, lastDigits = -1;
     /* The textarea's height as of the last render that actually drew something,
        and the CSS min-height to fall back on when there has not been one. */
@@ -814,13 +745,9 @@
       var padB = (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.paddingBottom) || 0);
       var padL = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0);
 
-      /* Round the line box to a whole pixel and write it to both layers.
-         13px x 1.65 = 21.45px, and two independently laid-out boxes are free
-         to round that differently; a hundred lines down that is a visible
-         drift. An integer cannot drift. */
-      var lh = parseFloat(cs.lineHeight);
-      var lhValue = lh > 0 ? Math.round(lh) + 'px' : cs.lineHeight;
-      if (lh > 0) ta.style.lineHeight = lhValue;
+      /* The stylesheet gives the code a whole-pixel line height: a fraction
+         would let the two layers drift apart down a long file. */
+      var lhValue = cs.lineHeight;
 
       var s = code.style;
       s.padding = padT + 'px ' + padR + 'px ' + padB + 'px ' + padL + 'px';
@@ -852,6 +779,12 @@
     }
 
     /* ---- painting ---- */
+
+    /* A wrapped textarea breaks lines at its width without the scrollbar. */
+    function syncWidth() {
+      code.style.width = wrapped ? ta.clientWidth + 'px' : '';
+      code.style.boxSizing = 'border-box';
+    }
 
     function syncScroll() {
       var x = ta.scrollLeft, y = ta.scrollTop;
@@ -897,7 +830,7 @@
         wrap.classList.toggle('is-withheld', state);
       }
       if (state) {
-        panelNote.textContent = fillLimits(textHiddenNote).split('{n}').join(formatCount(lines));
+        panelNote.textContent = textHiddenNote;
       }
     }
 
@@ -913,6 +846,13 @@
          front of you, not about this editor forever. */
       if (changed) revealed = false;
       lastText = text;
+      /* The placeholder is set in the interface face, so the code metrics can
+         only be read once there is code. */
+      if (empty !== (text === '')) {
+        empty = text === '';
+        wrap.classList.toggle('is-empty', empty);
+        syncMetrics();
+      }
 
       var started = window.performance ? performance.now() : 0;
       var lines = countLines(text);
@@ -940,6 +880,7 @@
         code.innerHTML = highlight(text, lang) + '\n';
       }
       updateGutter(lines);
+      syncWidth();
       syncScroll();   // reads scrollLeft, so the layout of what we just wrote lands here
       /* Layout has just been flushed by the line above, so this costs nothing,
          and it is the only place the height can be read for free. */
@@ -993,6 +934,7 @@
       resizeTimer = window.setTimeout(function () {
         resizeTimer = 0;
         syncMetrics();   // the font size changes at the narrow breakpoint
+        syncWidth();
         syncScroll();
       }, 120);
     }
@@ -1032,6 +974,13 @@
         wrap.setAttribute('data-fe-lang', lang);
         renderNow();
       },
+      setWrap: function (on) {
+        if (wrapped === Boolean(on)) return;
+        wrapped = Boolean(on);
+        wrap.classList.toggle('is-wrapped', wrapped);
+        ta.setAttribute('wrap', wrapped ? 'soft' : 'off');
+        renderNow();
+      },
       setValue: function (text) {
         ta.value = text == null ? '' : String(text);
         renderNow();
@@ -1056,8 +1005,6 @@
         showBtn.removeEventListener('click', onShow);
         if (hooked) { try { delete ta.value; } catch (e) { /* nothing to undo */ } }
         ta.classList.remove('fe-input');
-        ta.style.lineHeight = savedLineHeight;
-        if (!ta.getAttribute('style')) ta.removeAttribute('style');
         wrap.parentNode.insertBefore(ta, wrap);   // a plain textarea, where it was
         wrap.parentNode.removeChild(wrap);
         delete ta.__formatterEditor;

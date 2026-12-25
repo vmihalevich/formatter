@@ -1,51 +1,35 @@
-/* Design tokens — the one place a colour is written down.
-   Both pages read these names and add nothing of their own to :root.
-   Light is the default block; dark redefines the same names.
-   The theme attribute is set before first paint by the inline script in <head>,
-   so neither block ever flashes over the other.
+/* Design tokens: the one place a colour is written down. Light is the default
+   block, dark redefines the same names, and nothing else adds to :root. */
 
-   The palette has a point of view, and it is worth stating so nobody averages
-   it back to grey:
-
-   - Dark is blue-black ink, never pure black: three surfaces that can be told
-     apart (the page, a raised panel, the sunken well the editor lives in).
-   - Light is cool paper; the code is the only place colour carries meaning.
-   - One working blue does every job — filled button under --accent-ink, a
-     one-pixel border, a focus ring. --accent-2 (violet) never carries meaning:
-     it only appears inside decorative gradients next to the accent.
-   - Statuses keep their conventional hues and stay off the accent's hue. */
-
-/* Self-hosted faces. unicode-range keeps a page to the subsets its language
-   actually draws; CJK pages fall through to the system stack. */
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
-  src: url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  font-family: 'Roboto Flex'; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url('fonts/roboto-flex-latin.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
-  src: url('fonts/ibm-plex-sans-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  font-family: 'Roboto Flex'; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url('fonts/roboto-flex-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+218-21B, U+2C7, U+2C9, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20BA;
 }
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap;
-  src: url('fonts/ibm-plex-sans-cyrillic-400-normal.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-family: 'Roboto Flex'; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url('fonts/roboto-flex-cyrillic.woff2') format('woff2');
+  unicode-range: U+301, U+401-44F, U+451-45F, U+490-491, U+4B0-4B1, U+2116;
 }
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  font-family: 'Roboto Flex Display'; font-style: normal; font-weight: 640; font-stretch: 25% 151%; font-display: swap;
+  src: url('fonts/roboto-flex-display-latin.woff2') format('woff2');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('fonts/ibm-plex-sans-latin-ext-600-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  font-family: 'Roboto Flex Display'; font-style: normal; font-weight: 640; font-stretch: 25% 151%; font-display: swap;
+  src: url('fonts/roboto-flex-display-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+218-21B, U+2C7, U+2C9, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20BA;
 }
 @font-face {
-  font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('fonts/ibm-plex-sans-cyrillic-600-normal.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-family: 'Roboto Flex Display'; font-style: normal; font-weight: 640; font-stretch: 25% 151%; font-display: swap;
+  src: url('fonts/roboto-flex-display-cyrillic.woff2') format('woff2');
+  unicode-range: U+301, U+401-44F, U+451-45F, U+490-491, U+4B0-4B1, U+2116;
 }
 @font-face {
   font-family: 'Geist Mono'; font-style: normal; font-weight: 400; font-display: swap;
@@ -66,69 +50,53 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces: near-white page, a true white panel above it, a cool well below. */
-  --bg: #f4f6f9;
-  --bg-raised: #ffffff;
-  --bg-sunken: #eff2f6;
+  --bg: #d8e5e2;
+  --bg-raised: #f1f7f5;   /* the input side of the slab, menus, table heads */
+  --bg-sunken: #fcfefd;   /* the output side, code samples */
 
-  /* Ink: cool near-black on cool paper. */
-  --fg: #10141b;
-  --fg-dim: #4a5361;
-  --fg-faint: #616b7b;
+  --fg: #0a2628;
+  --fg-dim: #3f5a5a;
+  --fg-faint: #4e6867;
 
-  --line: #e1e5eb;
-  --line-strong: #c8ced8;
+  --line: #0a262821;
+  --line-strong: #0a262845;
 
-  --accent: #2459e8;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(36, 89, 232, 0.09);
+  --accent: #0a645f;
+  --accent-soft: #0a645f1c;
 
-  --ok: #1b7a4b;
-  --warn: #8f600a;
-  --err: #b3261e;
+  /* The one warm colour: the next thing to press, and the number it earned. */
+  --hot: #ff9b54;
+  --hot-deep: #f07f33;
+  --hot-ink: #2b1100;
+  --score: #ab4100;
 
-  /* Syntax. Light is not the dark theme dimmed: every hue is re-picked dark
-     and a touch more saturated, because colour on paper loses weight fast.
-     Comments are the only near-grey, so they recede without disappearing;
-     punctuation is quieter still. Properties borrow the accent's hue on
-     purpose — the editor should look like part of this site. */
-  --syn-plain: #23282f;
-  --syn-comment: #606c77;
-  --syn-string: #2b7347;
-  --syn-number: #a04a06;
-  --syn-keyword: #6d31d6;
-  --syn-name: #1a5da8;
-  --syn-prop: #1a5fa8;
-  --syn-punct: #626b76;
-  --syn-tag: #ab2c44;
-  --syn-attr: #7f5b0c;
-  --syn-value: #5b5344;
+  --ok: #1b7043;
+  --warn: #7f5407;
+  --err: #ab231c;
 
-  /* Backdrop layer — composed in backdrop.css, written down here with the
-     rest of the colours. Nothing here goes over 5%: at that strength a wash
-     costs the worst text pair about a third of a contrast point, and every
-     pair still clears AA on top of it. */
-  /* Decoration only — never text, never a state. */
-  --accent-2: #6a4ff0;
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(16, 24, 40, 0.06), 0 24px 48px -12px rgba(16, 24, 40, 0.14);
-  --glow: 0 6px 20px -6px rgba(36, 89, 232, 0.55);
-  --edge-hi: rgba(255, 255, 255, 0.9);
+  --glass: #f1f7f5bf;
+  --glass-edge: #ffffffd9;
+  --cast: 0 1px 2px #0a262824, 0 24px 48px -18px #0a262861;
 
-  --wash-accent: rgba(36, 89, 232, 0.08);
-  --wash-cool: rgba(106, 79, 240, 0.06);
-  --grid-line: rgba(23, 26, 31, 0.07);
-  /* Weaker than --grid-line: that one draws a border somebody looks at, this
-     one draws a texture nobody should. */
-  --backdrop-grid: rgba(23, 26, 31, 0.0215);
+  --syn-plain: #1c3032;
+  --syn-comment: #5b7070;
+  --syn-string: #2a6c39;
+  --syn-number: #9a4504;
+  --syn-keyword: #7a2f9c;
+  --syn-name: #0a5f86;
+  --syn-prop: #0a645f;
+  --syn-punct: #587070;
+  --syn-tag: #a32a4c;
+  --syn-attr: #775507;
+  --syn-value: #4f4a3a;
 
-  --radius: 12px;
-  --radius-lg: 16px;
-  --radius-sm: 8px;
-  /* A shadow with a trace of the page in it; a pure grey one reads as dirt. */
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
-
-  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
+  --font-ui: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  /* One weight, the whole width axis: the face that gets squeezed. */
+  --font-display: 'Roboto Flex Display', var(--font-ui);
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 14px;
+  --radius-sm: 8px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -136,70 +104,56 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --pad: max(20px, 4.5vw);
 
-  /* Motion — one vocabulary for the whole site.
-     --ease-spring belongs to the sliding segmented indicator and nothing else:
-     a hint of overshoot, never a bounce. */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --dur-fast: 140ms;   /* hovers, colour changes */
-  --dur-mid: 220ms;    /* indicators, menus */
-  --dur-slow: 320ms;   /* a whole panel moving; nothing is slower */
-  /* Numeric aliases for the same three steps. */
-  --dur-1: var(--dur-fast);
-  --dur-2: var(--dur-mid);
-  --dur-3: var(--dur-slow);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --dur-fast: 160ms;
+  --dur-mid: 280ms;
+  --dur-slow: 560ms;   /* type changing width, the gauge closing */
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Blue-black ink. The three surfaces are far enough apart to read as depth
-     without a border doing the work. */
-  --bg: #0a0d13;
-  --bg-raised: #11161f;
-  --bg-sunken: #070a0f;
+  --bg: #0f2a2c;
+  --bg-raised: #0b2123;
+  --bg-sunken: #08191b;
 
-  --fg: #e9edf4;
-  --fg-dim: #a4adbd;
-  --fg-faint: #7f8a9b;
+  --fg: #e4f1ed;
+  --fg-dim: #a3bdb9;
+  --fg-faint: #86a19d;
 
-  --line: #1c232e;
-  --line-strong: #2b3443;
+  --line: #e4f1ed1f;
+  --line-strong: #e4f1ed42;
 
-  --accent: #6aa2ff;
-  --accent-ink: #061226;
-  --accent-soft: rgba(106, 162, 255, 0.14);
+  --accent: #7fd6c8;
+  --accent-soft: #7fd6c824;
 
-  --ok: #5fd49a;
-  --warn: #f0b65c;
-  --err: #ff7b84;
+  --hot: #ffa765;
+  --hot-deep: #f58d45;
+  --hot-ink: #2b1100;
+  --score: #ffab6c;
 
-  /* Six hues, no more: green strings, amber numbers, violet keywords, blue
-     names, teal properties, coral tags — plus a warm neutral for values, so a
-     CSS declaration does not turn into a rainbow. Nothing is fully saturated;
-     saturated colour on a near-black field vibrates. */
-  --syn-plain: #d3d8e1;
-  --syn-comment: #758494;
-  --syn-string: #9cc98a;
-  --syn-number: #e6a06b;
-  --syn-keyword: #b58cf2;
-  --syn-name: #7ab4f0;
-  --syn-prop: #6cb6f5;
-  --syn-punct: #7d8798;
-  --syn-tag: #ea8296;
-  --syn-attr: #ddbe7d;
-  --syn-value: #cfc6ae;
+  --ok: #79d6a0;
+  --warn: #edbd6c;
+  --err: #ff9087;
 
-  --accent-2: #9a86ff;
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.6), 0 30px 60px -16px rgba(0, 0, 0, 0.7);
-  --glow: 0 8px 28px -8px rgba(106, 162, 255, 0.6);
-  --edge-hi: rgba(255, 255, 255, 0.06);
+  --glass: #14363899;
+  --glass-edge: #ffffff2b;
+  --cast: 0 1px 2px #0006, 0 28px 56px -18px #000000b3;
 
-  --wash-accent: rgba(106, 162, 255, 0.10);
-  --wash-cool: rgba(154, 134, 255, 0.07);
-  --grid-line: rgba(190, 208, 232, 0.08);
-  --backdrop-grid: rgba(190, 208, 232, 0.045);
-
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --syn-plain: #d6e4e1;
+  --syn-comment: #7f9996;
+  --syn-string: #a5d28d;
+  --syn-number: #f0ad78;
+  --syn-keyword: #d3a3ee;
+  --syn-name: #86c7ec;
+  --syn-prop: #7fd6c8;
+  --syn-punct: #84a09c;
+  --syn-tag: #f196a9;
+  --syn-attr: #e2c581;
+  --syn-value: #d6cdb2;
 }
+
+:lang(ja) { --font-ui: 'Roboto Flex', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; --font-display: 'Roboto Flex Display', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; }
+:lang(ko) { --font-ui: 'Roboto Flex', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; --font-display: 'Roboto Flex Display', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; }

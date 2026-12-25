@@ -16,7 +16,8 @@ Throughout this document `{lang}` is one of `css`, `js` or `html`.
 Everything runs on this server, in one process, built on `terser`, `clean-css`,
 `html-minifier-terser` and `js-beautify`. The CSS and JavaScript minifiers are
 conservative: they drop the whitespace and comments that can go and keep what
-cannot, so constructs like `calc(100% - 2rem)` survive intact. The JavaScript
+cannot, so constructs like `calc(100% - 2rem)`, nested rules, `@scope` and
+`@starting-style` survive intact. The JavaScript
 minifier also shortens local variable names, which is safe and is where most of
 the saving comes from; beautifying afterwards cannot bring the original names
 back, because they are gone. A job that runs past its time budget is stopped and

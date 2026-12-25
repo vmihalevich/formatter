@@ -14,6 +14,8 @@
  * Run: node test/smoke.mjs   (or npm run check)
  */
 
+import { get as httpGet, request as httpRequest } from 'node:http';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { strict as assert } from 'node:assert';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -517,6 +519,31 @@ test('site', 'the static site is not rate limited', async () => {
   );
 });
 
+test('site', 'text files come precompressed, and a versioned asset is cached for good', async () => {
+  const get = (url, encoding) => new Promise((resolve, reject) => {
+    httpGet(BASE + url, { headers: { 'Accept-Encoding': encoding } }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c)).on('end', () => resolve({ headers: res.headers, status: res.statusCode, body: Buffer.concat(chunks) }));
+    }).on('error', reject);
+  });
+  const page = await get('/', 'gzip, br');
+  const plain = await get('/', 'identity');
+  assert.equal(page.headers['content-encoding'], 'br');
+  assert.equal(page.headers['cache-control'], 'no-cache');
+  assert.match(page.headers.vary ?? '', /accept-encoding/i);
+  assert.ok(brotliDecompressSync(page.body).equals(plain.body), 'the packed page must be the page');
+  assert.ok(gunzipSync((await get('/', 'gzip, br;q=0')).body).equals(plain.body), 'br;q=0 must get gzip');
+  assert.notEqual(page.headers.etag, plain.headers.etag, 'each encoding needs its own ETag');
+
+  const asset = /(?:src|href)="(\/assets\/[^"]+\.css)\?v=([0-9a-f]{8})"/.exec(plain.body.toString());
+  assert.ok(asset, 'the page must link versioned stylesheets');
+  const cached = async (query) => (await get(asset[1] + query, 'br')).headers['cache-control'];
+  assert.match(await cached(`?v=${asset[2]}`), /immutable/);
+  assert.doesNotMatch(await cached('?v=00000000'), /immutable/, 'an unknown version must not be cached for good');
+  assert.doesNotMatch(await cached(''), /immutable/);
+  assert.equal((await get('/index.html.br', 'br')).status, 404);
+});
+
 test('site', 'sitemap.xml lists all 24 URLs', async () => {
   const res = await http('/sitemap.xml');
   assert.equal(res.status, 200, `GET /sitemap.xml: expected 200, got ${res.status}`);
@@ -639,6 +666,12 @@ test('format', 'form, JSON and raw bodies produce the same output', async () => 
   assert.equal(raw.input_bytes, form.input_bytes, 'input_bytes must count the submitted source, not the envelope');
 });
 
+test('format', 'curl --data-binary works without a content type of its own', async () => {
+  const res = await post('/api/v1/minify/css', CSS_SRC, 'application/x-www-form-urlencoded');
+  expectEnvelope(res, { action: 'minify', language: 'css', input: CSS_SRC });
+  expectError(await post('/api/v1/minify/css', 'code=%2Ea%7B%7D', 'application/x-www-form-urlencoded'), 400, 'Missing input');
+});
+
 // ===========================================================================
 // 5. Raw endpoints
 // ===========================================================================
@@ -701,6 +734,22 @@ test('error', 'a body over 2 MB is 413 Payload too large', async () => {
     413,
     'Payload too large',
   );
+});
+
+test('error', 'an oversized body sent without a length still gets its 413', async () => {
+  const chunk = 'a'.repeat(64 * 1024);
+  const { status, text } = await new Promise((resolve, reject) => {
+    const req = httpRequest(`${BASE}/api/v1/minify/css`, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain', 'Transfer-Encoding': 'chunked', 'X-Forwarded-For': '198.51.100.77' },
+    }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; }).on('end', () => { req.destroy(); resolve({ status: res.statusCode, text: body }); });
+    });
+    req.on('error', reject);
+    for (let sent = 0; sent <= MAX_BYTES; sent += chunk.length) req.write(chunk);
+  });
+  assert.equal(status, 413, clip(text));
+  assert.equal(JSON.parse(text).errors[0].title, 'Payload too large');
 });
 
 test('error', 'broken JavaScript is 422 Malformed input with a position', async () => {

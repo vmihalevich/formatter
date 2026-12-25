@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  serveStatic(req, res, url.pathname).catch((error) => {
+  serveStatic(req, res, url.pathname, url.searchParams.get('v')).catch((error) => {
     process.stderr.write(`static handler failed: ${error?.message || error}\n`);
     sendError(res, 500, 'Something went wrong on our side.');
   });

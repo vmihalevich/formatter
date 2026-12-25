@@ -8,7 +8,8 @@ No account, no key, nothing stored. Live at
 
 Everything runs on our own server: CSS, JavaScript and HTML minification and all
 three beautifiers (`clean-css`, `terser`, `html-minifier-terser`,
-`js-beautify`), in a worker thread with a time budget per request.
+`js-beautify`), in two worker threads with a time budget per request: one for
+ordinary files, one for sources over 128 KB, so a big job holds up nobody else's.
 
 The page is available in twelve languages (`en ru tr pl it es fr de uk zh ja ko`)
 at `/` and `/{lang}/`, with the documentation at `/docs/` and `/{lang}/docs/`.
@@ -66,7 +67,8 @@ anyone a fresh day.
 ## Privacy
 
 Your code is sent to our server, processed in memory and dropped. It is never
-written to disk and never logged. Log lines carry a truncated hash of the IP, the
+written to disk and never logged. Pasting, dropping or opening a file on the page
+sends it straight away; typing does not. Log lines carry a truncated hash of the IP, the
 language, the action, the byte count and the duration, and nothing else.
 
 ## Running it locally
@@ -76,14 +78,15 @@ Node 24 or newer. There is no build step for the server, and no native module â€
 
 ```bash
 npm install
-npm run build     # web/ -> dist/ : 24 pages plus assets. Required before start.
+npm run build     # web/ -> dist/ : 24 pages plus minified, versioned, precompressed assets. Required before start.
 npm start         # http://localhost:3050/
 ```
 
 `npm run build` is not optional: the server serves `dist/`, never `web/`.
 
 ```bash
-npm run check     # locale audit + node --check on every .mjs + the smoke test
+npm run check     # locale audit + node --check on every .mjs + engine tests + the smoke test
+node scripts/bench.mjs   # latency, throughput and memory on a private server, about a minute
 ```
 
 ## Environment

@@ -1,19 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Formatter">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
   <title>Formatter</title>
-  <!-- Two angle brackets closing in on each other: code, being compressed.
-       Attribute colours are the light theme and the fallback; the stylesheet
-       swaps them for the dark tokens where the renderer supports it. -->
-  <style>
-    .tile { fill: #4f46e5; }
-    .mark { stroke: #ffffff; }
-    @media (prefers-color-scheme: dark) {
-      .tile { fill: #8b7cff; }
-      .mark { stroke: #0f0f12; }
-    }
-  </style>
-  <rect class="tile" width="32" height="32" rx="7" fill="#4f46e5"/>
-  <g class="mark" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6.5 10 12.5 16 6.5 22"/>
-    <path d="M25.5 10 19.5 16 25.5 22"/>
-  </g>
+  <rect width="32" height="32" rx="7" fill="#0a645f"/>
+  <path transform="translate(2 2) scale(0.875)" fill="none" stroke="#ffa765" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" d="M5 8l8 8-8 8M27 8l-8 8 8 8"/>
 </svg>

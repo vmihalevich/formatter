@@ -1,587 +1,405 @@
-/* The tool page: the segmented controls, the two editors, the request, copy and
-   download. Plain DOM on purpose — no framework, nothing fetched from anywhere,
-   so the page is usable the moment the HTML lands. The editor component is
-   optional: if editor.js did not load, both panes stay plain textareas. */
+/* The tool page. Plain DOM, no framework. The editor component is optional: if
+   editor.js did not load, both panes stay plain textareas. */
 'use strict';
 
 (function () {
   // The site may sit under a path prefix; the API is beside assets/, wherever that is.
   var API = new URL('../api/v1', document.currentScript.src).pathname;
-  var MAX_BYTES = 2 * 1024 * 1024; // mirrors FORMATTER_MAX_BYTES; refuse locally
+  var MAX_BYTES = 2 * 1024 * 1024; // mirrors FORMATTER_MAX_BYTES
   var COPIED_MS = 1600;
-
-  var $ = function (sel) { return document.querySelector(sel); };
-  var input = $('#input');
-  var output = $('#output');
-  if (!input || !output) return;
-
-  var tool = $('[data-tool]');
-  var runBtn = $('[data-run]');
-  var runLabel = $('.btn-run-label');
-  var copyBtn = $('[data-copy]');
-  var downloadBtn = $('[data-download]');
-  var fileInput = $('[data-file]');
-  var dropzone = $('[data-dropzone]');
-  var indentGroup = $('[data-indent-group]');
-  var statsEl = $('[data-stats]');
-  var meterFill = $('[data-meter]');
-  var deltaLabel = $('[data-stat-delta-label]');
-  var msgEl = $('[data-msg]');
-  var msgText = $('[data-msg-text]');
-  var quotaEl = $('[data-quota]');
-  var quotaValue = $('[data-quota-value]');
-  var strings = ($('[data-strings]') || {}).dataset || {};
-
-  var encoder = new TextEncoder();
-  var nf = new Intl.NumberFormat(document.documentElement.lang || 'en');
-  var busy = false;
-  var copyTimer = 0;
-  var copyText = copyBtn ? (copyBtn.querySelector('[data-copy-label]') || copyBtn) : null;
-  var copyLabel = copyText ? copyText.textContent : ''; // captured before it can say "Copied"
-  var paneOut = $('.pane-out');
-  var freshTimer = 0;
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var EXT_TO_LANG = {
-    css: 'css',
-    js: 'js', mjs: 'js', cjs: 'js', jsx: 'js',
-    html: 'html', htm: 'html'
+  var EXT_TO_LANG = { css: 'css', js: 'js', mjs: 'js', cjs: 'js', html: 'html', htm: 'html' };
+  var FILE_NAME = { css: 'style', js: 'app', html: 'index' };
+  var PACKED = {
+    css: '.card{display:grid;gap:.75rem;padding:24px;color:#123;background:rgba(255,255,255,.8);&:hover{color:red}@media (min-width:640px){width:calc(100% - 2rem)}}',
+    js: 'export function basketTotal(t,o){let e=0;for(const o of t){e+=o.price*o.quantity}return e*(1+o)}',
+    html: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hello</title><style>body{margin:0;color:#123}</style></head><body><h1 class="title">Hello, world</h1></body></html>'
+  };
+  var EXAMPLE = {
+    css: '/* A card with a hover state */\n.card {\n  display: grid;\n  gap: 0.75rem;\n  padding: 24px 24px 24px 24px;\n  color: #112233;\n  background: rgba(255, 255, 255, 0.80);\n\n  &:hover {\n    color: #ff0000;\n  }\n\n  @media (min-width: 640px) {\n    width: calc(100% - 2rem);\n  }\n}\n',
+    js: '// Total price of a basket, tax included\nexport function basketTotal(items, taxRate) {\n  let total = 0;\n\n  for (const item of items) {\n    const price = item.price * item.quantity;\n    total += price;\n  }\n\n  return total * (1 + taxRate);\n}\n',
+    html: '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <title>  Hello  </title>\n    <style>\n      body { margin: 0; color: #112233; }\n    </style>\n  </head>\n  <body>\n    <!-- the greeting -->\n    <h1 class="title">Hello,   world</h1>\n  </body>\n</html>\n'
   };
 
+  var $ = function (sel) { return document.querySelector(sel); };
+  var tool = $('[data-tool]');
+  var input = $('#input');
+  var output = $('#output');
+  var runBtn = $('[data-run]');
+  var runLabel = $('[data-run-label]');
+  var copyBtn = $('[data-copy]');
+  var copyText = $('[data-copy-label]');
+  var downloadBtn = $('[data-download]');
+  var clearBtn = $('[data-clear]');
+  var exampleBtn = $('[data-example]');
+  var fileInput = $('[data-file]');
+  var dropzone = $('[data-dropzone]');
+  var stats = $('[data-stats]');
+  var hush = $('[data-hush]');
+  var msg = $('[data-msg]');
+  var quota = $('[data-quota]');
+  var indentPick = $('[data-drop="indent"]');
+  var strings = $('[data-strings]').dataset;
 
-  /* ---------- radio state ---------- */
+  var pageLang = document.documentElement.lang || 'en';
+  var encoder = new TextEncoder();
+  var nf = new Intl.NumberFormat(pageLang, { maximumFractionDigits: 1 });
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var narrow = matchMedia('(max-width: 760px)');
 
-  function radios(name) {
-    return Array.prototype.slice.call(document.querySelectorAll('input[name="' + name + '"]'));
-  }
-
-  function get(name) {
-    var checked = document.querySelector('input[name="' + name + '"]:checked');
-    return checked ? checked.value : '';
-  }
-
-  function set(name, value) {
-    var el = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
-    if (el && !el.checked) { el.checked = true; return true; }
-    return false;
-  }
+  var choice = { mode: 'minify', lang: 'css', indent: '2' };
+  var fileName = '';
+  var flight = null;   // AbortController of the request in progress
+  var fresh = false;   // the output on screen belongs to the input on screen
+  var copyTimer = 0;
+  var copyLabel = copyText.textContent;
 
   function remember(key, value) {
     try { localStorage.setItem(key, value); } catch (e) { /* private mode */ }
   }
-
   function recall(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
-
-  /* ---------- segmented controls ---------- */
-
-  var segs = Array.prototype.slice.call(document.querySelectorAll('[data-seg]'));
-
-  /* One indicator per group, moved by transform and width taken from the
-     checked label's own box. Measuring beats arithmetic here: the labels are
-     translated, so their widths differ per language and per font fallback. */
-  function placeSeg(seg, animate) {
-    var indicator = seg.querySelector('[data-seg-indicator]');
-    var checked = seg.querySelector('input:checked');
-    if (!indicator || !checked) return;
-
-    var itemBox = checked.parentNode.getBoundingClientRect();
-    if (!itemBox.width) return; // the group is hidden — nothing to measure yet
-
-    var segBox = seg.getBoundingClientRect();
-    var borderLeft = parseFloat(window.getComputedStyle(seg).borderLeftWidth) || 0;
-    var x = itemBox.left - segBox.left - borderLeft;
-
-    // Never slide on the first placement, or on a re-measure the visitor did
-    // not ask for: the indicator would fly in from the left edge.
-    var instant = !animate || !seg.classList.contains('is-ready');
-    if (instant) seg.classList.add('is-instant');
-
-    seg.style.setProperty('--seg-x', Math.round(x * 100) / 100 + 'px');
-    seg.style.setProperty('--seg-w', Math.round(itemBox.width * 100) / 100 + 'px');
-    seg.classList.add('is-ready');
-
-    if (instant) {
-      void seg.offsetWidth; // commit the jump before transitions come back
-      seg.classList.remove('is-instant');
-    }
-  }
-
-  function placeAll() {
-    for (var i = 0; i < segs.length; i++) placeSeg(segs[i], false);
-  }
-
-  var placeFrame = 0;
-  function schedulePlace() {
-    if (placeFrame) return;
-    placeFrame = requestAnimationFrame(function () { placeFrame = 0; placeAll(); });
-  }
-
-  function watchSegs() {
-    // Bound on the group, not on each named radio set, so every segmented
-    // control slides — language, mode and indent alike.
-    for (var s = 0; s < segs.length; s++) {
-      (function (seg) {
-        seg.addEventListener('change', function () { placeSeg(seg, true); });
-      })(segs[s]);
-    }
-
-    window.addEventListener('resize', schedulePlace);
-    // Catches the font settling, a group being unhidden and any container
-    // change — everything that moves a label without a click.
-    if (window.ResizeObserver) {
-      var ro = new ResizeObserver(schedulePlace);
-      for (var i = 0; i < segs.length; i++) ro.observe(segs[i]);
-    }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(schedulePlace).catch(function () { /* nothing to do */ });
-    }
-  }
+  function fill(template, token, value) { return template.split('{' + token + '}').join(value); }
 
   /* ---------- editors ---------- */
 
   var editors = { input: null, output: null };
-
-  function attachEditors(language) {
-    if (!window.FormatterEditor || typeof window.FormatterEditor.attach !== 'function') return;
-    try {
-      editors.input = window.FormatterEditor.attach(input, { language: language, readOnly: false });
-      editors.output = window.FormatterEditor.attach(output, { language: language, readOnly: true });
-    } catch (e) {
-      // A broken component must not take the plain textareas down with it.
-      editors.input = null;
-      editors.output = null;
-    }
+  try {
+    editors.input = window.FormatterEditor.attach(input, { language: choice.lang });
+    editors.output = window.FormatterEditor.attach(output, { language: choice.lang, readOnly: true });
+  } catch (e) {
+    editors.input = editors.output = null;
   }
 
-  function inputValue() { return editors.input ? editors.input.getValue() : input.value; }
-  function outputValue() { return editors.output ? editors.output.getValue() : output.value; }
-
-  function setInputValue(text) {
-    if (editors.input) editors.input.setValue(text);
-    else input.value = text;
+  function setText(which, text) {
+    if (editors[which]) editors[which].setValue(text);
+    else (which === 'input' ? input : output).value = text;
   }
 
-  function setOutputValue(text) {
-    if (editors.output) editors.output.setValue(text);
-    else output.value = text;
-    output.scrollTop = 0;
-    syncOutputActions();
+  /* ---------- state on screen ---------- */
+
+  function paint() {
+    var has = output.value !== '';
+    tool.classList.toggle('is-busy', Boolean(flight));
+    tool.classList.toggle('is-stale', has && !fresh && !flight);
+    // One warm button at a time: whatever is worth pressing next.
+    runBtn.classList.toggle('is-hot', !fresh);
+    copyBtn.classList.toggle('is-hot', fresh);
+    copyBtn.disabled = downloadBtn.disabled = !has;
+    clearBtn.hidden = input.value === '';
+    exampleBtn.hidden = input.value !== '';
+    runBtn.setAttribute('aria-busy', flight ? 'true' : 'false');
+    runLabel.textContent = flight ? runBtn.dataset.runBusy
+      : choice.mode === 'beautify' ? runBtn.dataset.runBeautify : runBtn.dataset.runMinify;
   }
 
-  function focusInput() {
-    if (editors.input) editors.input.focus();
-    else input.focus();
+  function say(text) {
+    msg.textContent = text;
+    msg.hidden = !text;
+    hush.hidden = Boolean(text) || !stats.hidden;
+    if (text) stats.hidden = true;
   }
 
-  /* Copy and download have nothing to act on until a run succeeds; saying so is
-     cheaper than a button that quietly does nothing. */
-  function syncOutputActions() {
-    var has = outputValue() !== '';
-    if (copyBtn) copyBtn.disabled = !has;
-    if (downloadBtn) downloadBtn.disabled = !has;
-    if (paneOut) paneOut.classList.toggle('has-output', has);
+  function fail(key, value, detail) {
+    var text = strings['err' + key] || strings.errUnknown;
+    if (value !== undefined) text = fill(text, 'seconds', value);
+    fresh = false;
+    say(detail ? text + ' ' + detail : text);
   }
-
-  function applyLanguage(value) {
-    if (!set('lang', value)) return false;
-    afterLanguageChange();
-    // Setting .checked in script fires no change event, so the indicator has
-    // to be told by hand here and only here.
-    var group = $('[data-lang-group]');
-    if (group) placeSeg(group, true);
-    return true;
-  }
-
-  /* The chips in the pane heads read like file names: what goes in, and what
-     the current mode turns it into. */
-  function syncExt() {
-    var lang = get('lang');
-    var chipIn = $('[data-pane-ext="in"]');
-    var chipOut = $('[data-pane-ext="out"]');
-    if (chipIn) chipIn.textContent = '.' + lang;
-    if (chipOut) chipOut.textContent = (get('mode') === 'beautify' ? '.' : '.min.') + lang;
-  }
-
-  function afterLanguageChange() {
-    var lang = get('lang');
-    syncExt();
-    remember('formatter-tab', lang);
-    if (editors.input) editors.input.setLanguage(lang);
-    if (editors.output) editors.output.setLanguage(lang);
-  }
-
-  /* ---------- formatting helpers ---------- */
-
-  function bytesOf(text) { return encoder.encode(text).length; }
 
   function formatBytes(n) {
     if (n < 1024) return nf.format(n) + ' B';
-    if (n < 1024 * 1024) return nf.format(Math.round(n / 102.4) / 10) + ' kB';
-    return nf.format(Math.round(n / 104857.6) / 10) + ' MB';
+    if (n < 1024 * 1024) return nf.format(n / 1024) + ' kB';
+    return nf.format(n / 1048576) + ' MB';
   }
 
-  function fill(template, token, value) {
-    return String(template || '').split('{' + token + '}').join(value);
-  }
+  function showStats(data) {
+    var grew = data.saved_bytes < 0;
+    var percent = Math.abs(data.saved_percent);
+    var largest = Math.max(data.input_bytes, data.output_bytes, 1);
+    var pct = $('[data-stat="pct"]');
+    var label = $('[data-stat-label]');
+    var rodOut = $('[data-rod="out"]');
 
-  /* ---------- messages ---------- */
+    msg.hidden = hush.hidden = true;
+    stats.hidden = false;
+    label.textContent = grew ? label.dataset.grew : label.dataset.saved;
+    pct.textContent = (grew ? '+' : '') + nf.format(percent < 10 ? percent : Math.round(percent)) + '%';
+    $('[data-stat="in"]').textContent = formatBytes(data.input_bytes);
+    $('[data-stat="out"]').textContent = formatBytes(data.output_bytes);
+    $('[data-stat="time"]').textContent = nf.format(data.duration_ms) + ' ms';
 
-  function showMessage(text) {
-    if (!msgEl) return;
-    if (msgText) msgText.textContent = text;
-    else msgEl.textContent = text;
-    if (!text) { msgEl.hidden = true; return; }
-    // Replay the entrance when one error follows another, so a second failure
-    // is visibly a second failure.
-    msgEl.hidden = true;
-    void msgEl.offsetWidth;
-    msgEl.hidden = false;
-  }
-
-  function clearMessage() { showMessage(''); }
-
-  function fail(key, replacement) {
-    var text = strings['err' + key];
-    if (replacement) text = fill(text, replacement.token, replacement.value);
-    showMessage(text || strings.errUnknown || '');
-  }
-
-  /* ---------- run ---------- */
-
-  function setBusy(state) {
-    busy = state;
-    if (tool) tool.classList.toggle('is-busy', state);
-    if (!runBtn) return;
-    runBtn.disabled = state;
-    runBtn.setAttribute('aria-busy', state ? 'true' : 'false');
-    var label = state
-      ? runBtn.dataset.runBusy
-      : (get('mode') === 'beautify' ? runBtn.dataset.runBeautify : runBtn.dataset.runMinify);
-    if (runLabel) runLabel.textContent = label;
-    else runBtn.textContent = label;
-  }
-
-  function syncMode() {
-    var beautify = get('mode') === 'beautify';
-    if (indentGroup) {
-      var appearing = beautify && indentGroup.hidden;
-      indentGroup.hidden = !beautify;
-      if (appearing) {
-        indentGroup.classList.add('control-enter');
-        setTimeout(function () { indentGroup.classList.remove('control-enter'); }, 260);
-        schedulePlace(); // the group only has a box now that it is shown
-      }
-    }
-    syncExt();
-    if (!busy) setBusy(false); // rewrites the run label for the new mode
-  }
-
-  function statusToKey(status) {
-    if (status === 400) return 'Empty';
-    if (status === 413) return 'TooLarge';
-    if (status === 422) return 'Invalid';
-    if (status === 429) return 'RateLimited';
-    return 'Unknown';
-  }
-
-  function renderStats(data, fallbackIn, fallbackOut, elapsed) {
-    if (!statsEl) return;
-    var inBytes = typeof data.input_bytes === 'number' ? data.input_bytes : fallbackIn;
-    var outBytes = typeof data.output_bytes === 'number' ? data.output_bytes : fallbackOut;
-    var delta = typeof data.saved_bytes === 'number' ? data.saved_bytes : inBytes - outBytes;
-    var percent = typeof data.saved_percent === 'number'
-      ? data.saved_percent
-      : (inBytes ? Math.round((delta / inBytes) * 1000) / 10 : 0);
-    var ms = typeof data.duration_ms === 'number' ? data.duration_ms : elapsed;
-
-    countUp(statsEl.querySelector('[data-stat="pct"]'), Math.abs(percent));
-    statsEl.querySelector('[data-stat="delta"]').textContent = formatBytes(Math.abs(delta));
-    statsEl.querySelector('[data-stat="in"]').textContent = formatBytes(inBytes);
-    statsEl.querySelector('[data-stat="out"]').textContent = formatBytes(outBytes);
-    statsEl.querySelector('[data-stat="time"]').textContent = nf.format(Math.round(ms)) + ' ms';
-
-    // The bar is the output measured against whichever of the two is bigger:
-    // short after a minify, full after a beautify that grew the file.
-    if (meterFill) {
-      var largest = Math.max(inBytes, outBytes);
-      meterFill.style.width = (largest ? Math.min(100, (outBytes / largest) * 100) : 0) + '%';
-    }
-
-    // Beautifying grows the file; the label has to say so rather than report a
-    // negative saving.
-    if (deltaLabel) {
-      deltaLabel.textContent = delta < 0 ? deltaLabel.dataset.grew : deltaLabel.dataset.saved;
-    }
-    statsEl.hidden = false;
-  }
-
-  /* The headline figure rolls up to its value, so a new result reads as new
-     even when it lands on the same number. */
-  var countFrame = 0;
-  function countUp(el, target) {
-    if (!el) return;
-    cancelAnimationFrame(countFrame);
-    var pct1 = new Intl.NumberFormat(document.documentElement.lang || 'en', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    var show = function (v) { el.textContent = (target % 1 ? pct1.format(v) : nf.format(Math.round(v))) + '%'; };
-    if (reduceMotion || !window.requestAnimationFrame) { el.textContent = nf.format(target) + '%'; return; }
-    var t0 = performance.now();
-    var step = function (now) {
-      var k = Math.min(1, (now - t0) / 320);
-      show(target * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) countFrame = requestAnimationFrame(step);
-      else el.textContent = nf.format(target) + '%';
-    };
-    countFrame = requestAnimationFrame(step);
-  }
-
-  function flashOutput() {
-    if (!paneOut) return;
-    paneOut.classList.remove('is-fresh');
-    void paneOut.offsetWidth; // replay on every run
-    paneOut.classList.add('is-fresh');
-    clearTimeout(freshTimer);
-    freshTimer = setTimeout(function () { paneOut.classList.remove('is-fresh'); }, 700);
-  }
-
-  function readQuota(headers) {
-    var minute = Number(headers.get('X-RateLimit-Remaining-Minute'));
-    var day = Number(headers.get('X-RateLimit-Remaining-Day'));
-    if (Number.isFinite(minute) && headers.get('X-RateLimit-Remaining-Minute') !== null) {
-      showQuota(minute, Number.isFinite(day) ? day : null);
-      return true;
-    }
-    return false;
-  }
-
-  function showQuota(minute, day) {
-    if (!quotaEl || !quotaValue) return;
-    var parts = [];
-    if (minute !== null && minute !== undefined) parts.push(fill(strings.quotaMinute, 'n', nf.format(minute)));
-    if (day !== null && day !== undefined) parts.push(fill(strings.quotaDay, 'n', nf.format(day)));
-    if (!parts.length) return;
-    quotaValue.textContent = parts.join(' · ');
-    quotaEl.hidden = false;
-  }
-
-  function remainingIn(payload, window) {
-    if (!payload || typeof payload !== 'object') return null;
-    var candidates = [
-      payload[window],
-      payload.remaining && payload.remaining[window],
-      payload.limits && payload.limits[window],
-      payload.windows && payload.windows[window]
-    ];
-    for (var i = 0; i < candidates.length; i++) {
-      var c = candidates[i];
-      if (typeof c === 'number') return c;
-      if (c && typeof c === 'object') {
-        if (typeof c.remaining === 'number') return c.remaining;
-        if (typeof c.left === 'number') return c.left;
-      }
-    }
-    return null;
-  }
-
-  /* The limits endpoint never spends a request, so it is safe to ask after a
-     run — but only when the response headers did not already say. */
-  function fetchLimits() {
-    fetch(API + '/limits', { headers: { Accept: 'application/json' } })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (payload) {
-        var minute = remainingIn(payload, 'minute');
-        var day = remainingIn(payload, 'day');
-        if (minute !== null || day !== null) showQuota(minute, day);
-      })
-      .catch(function () { /* the quota line is a nicety; silence is fine */ });
-  }
-
-  function run() {
-    if (busy) return;
-    var source = inputValue();
-    if (!source.trim()) { fail('Empty'); focusInput(); return; }
-
-    var inBytes = bytesOf(source);
-    if (inBytes > MAX_BYTES) { fail('TooLarge'); return; }
-
-    var mode = get('mode');
-    var lang = get('lang');
-    var url = API + '/' + mode + '/' + lang + (mode === 'beautify' ? '?indent=' + encodeURIComponent(get('indent')) : '');
-    var started = performance.now();
-
-    clearMessage();
-    setBusy(true);
-
-    fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ input: source })
-    }).then(function (res) {
-      var quotaKnown = readQuota(res.headers);
-      return res.json().catch(function () { return null; }).then(function (payload) {
-        if (!res.ok) {
-          if (res.status === 429) {
-            var retry = res.headers.get('Retry-After');
-            fail('RateLimited', { token: 'seconds', value: nf.format(Number(retry) || 60) });
-          } else {
-            fail(statusToKey(res.status));
-          }
-          if (!quotaKnown) fetchLimits();
-          return;
-        }
-        if (!payload || typeof payload.output !== 'string') { fail('Unknown'); return; }
-        setOutputValue(payload.output);
-        renderStats(payload, inBytes, bytesOf(payload.output), performance.now() - started);
-        if (statsEl) statsEl.classList.toggle('is-grew', payload.saved_bytes < 0);
-        flashOutput();
-        if (!quotaKnown) fetchLimits();
-      });
-    }).catch(function () {
-      fail('Network');
-    }).then(function () {
-      setBusy(false);
+    // The figure and the gauge start as wide as the source and are pressed to
+    // the result. Transitions, so a newer result takes over mid-way.
+    pct.style.setProperty('--w', '125%');
+    rodOut.style.width = (data.input_bytes / largest) * 100 + '%';
+    void rodOut.offsetWidth;
+    requestAnimationFrame(function () {
+      $('[data-rod="in"]').style.width = (data.input_bytes / largest) * 100 + '%';
+      rodOut.style.width = (data.output_bytes / largest) * 100 + '%';
+      pct.style.setProperty('--w', (grew ? Math.min(151, 100 + percent * 0.6) : Math.max(25, 112 - percent * 1.15)) + '%');
     });
   }
 
-  /* ---------- input actions ---------- */
+  /* The allowance is worth a line only when it is about to run out. */
+  function showQuota(headers) {
+    var minute = Number(headers.get('X-RateLimit-Remaining-Minute') || Infinity);
+    var day = Number(headers.get('X-RateLimit-Remaining-Day') || Infinity);
+    var parts = [];
+    if (minute <= 10) parts.push(fill(strings.quotaMinute, 'n', nf.format(minute)));
+    if (day <= 100) parts.push(fill(strings.quotaDay, 'n', nf.format(day)));
+    quota.hidden = !parts.length;
+    $('[data-quota-value]').textContent = parts.join(', ');
+  }
+
+  /* ---------- the request ---------- */
+
+  function wait(ms, signal) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(resolve, ms);
+      signal.addEventListener('abort', function () { clearTimeout(timer); reject(signal.reason); });
+    });
+  }
+
+  function send(url, source, signal, retried) {
+    // Raw text, not JSON: escaping would push a file near 2 MB over the limit.
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: source, signal: signal })
+      .then(function (res) {
+        var retry = Number(res.headers.get('Retry-After')) || 0;
+        // Two a second is easy to hit by flipping options; one short wait hides it.
+        if (res.status === 429 && !retried && retry <= 1) {
+          return wait(1050, signal).then(function () { return send(url, source, signal, true); });
+        }
+        return res;
+      });
+  }
+
+  function run() {
+    var source = input.value;
+    if (flight) flight.abort();
+    flight = null;
+    if (!source.trim()) { fail('Empty'); paint(); input.focus(); return; }
+    if (encoder.encode(source).length > MAX_BYTES) { fail('TooLarge'); paint(); return; }
+
+    var mine = flight = new AbortController();
+    var mode = choice.mode;
+    var lang = choice.lang;
+    paint();
+
+    send(API + '/' + mode + '/' + lang + (mode === 'beautify' ? '?indent=' + choice.indent : ''), source, mine.signal)
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (flight !== mine) return;
+          flight = null;
+          showQuota(res.headers);
+          if (!res.ok) {
+            var detail = data.errors && data.errors[0] && data.errors[0].detail;
+            if (res.status === 429) fail('RateLimited', nf.format(Number(res.headers.get('Retry-After')) || 60));
+            else if (res.status === 413) fail('TooLarge');
+            else if (res.status === 422) fail('Invalid', undefined, detail);
+            else fail('Unknown');
+            return;
+          }
+          fresh = input.value === source;
+          if (editors.output) {
+            editors.output.setLanguage(lang);
+            editors.output.setWrap(mode === 'minify');
+          }
+          setText('output', data.output);
+          output.scrollTop = output.scrollLeft = 0;
+          showStats(data);
+          if (narrow.matches) $('.bar').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+        });
+      })
+      .catch(function () {
+        if (flight !== mine) return; // replaced by a newer run
+        flight = null;
+        fail('Network');
+      })
+      .then(paint);
+  }
+
+  /* A changed option re-runs only what has already been run. */
+  function rerun() {
+    fresh = false;
+    if (input.value.trim() && (output.value || flight)) run();
+    else paint();
+  }
+
+  /* ---------- options ---------- */
+
+  var modes = Array.prototype.slice.call(document.querySelectorAll('input[name="mode"]'));
+
+  function syncCurl() {
+    $('[data-curl-mode]').textContent = choice.mode;
+    $('[data-curl-lang]').textContent = choice.lang;
+    $('[data-curl-file]').textContent = FILE_NAME[choice.lang] + '.' + choice.lang;
+  }
+
+  function setMode(mode) {
+    choice.mode = mode;
+    modes.forEach(function (el) { el.checked = el.value === mode; });
+    tool.dataset.mode = mode;
+    indentPick.hidden = mode !== 'beautify';
+    remember('formatter-mode', mode);
+    syncCurl();
+  }
+
+  function setPick(name, value) {
+    var root = $('[data-drop="' + name + '"]');
+    var item = root.querySelector('[data-value="' + value + '"]');
+    if (!item) return;
+    choice[name] = value;
+    root.querySelectorAll('[role="option"]').forEach(function (el) { el.setAttribute('aria-selected', String(el === item)); });
+    var text = item.textContent.trim();
+    // At headline size the long name would not fit beside the two verbs.
+    root.querySelector('[data-drop-text]').textContent = value === 'js' ? 'JS' : text;
+    var btn = root.querySelector('button');
+    btn.setAttribute('aria-label', btn.dataset.label + ': ' + text);
+    remember(name === 'lang' ? 'formatter-tab' : 'formatter-indent', value);
+    if (name === 'lang' && editors.input) editors.input.setLanguage(value);
+    syncCurl();
+  }
+
+  modes.forEach(function (el) {
+    el.addEventListener('change', function () { setMode(el.value); rerun(); });
+  });
+  ['lang', 'indent'].forEach(function (name) {
+    window.FormatterDrop($('[data-drop="' + name + '"]'), function (item) {
+      if (item.dataset.value === choice[name]) return;
+      setPick(name, item.dataset.value);
+      rerun();
+    });
+  });
+
+  /* What a pasted text is, or null when it is not obvious. */
+  function detect(text) {
+    var s = text.slice(0, 20000).replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    if (/^<(?:!doctype|!--|\?xml|[a-z][\w-]*[\s>/])/i.test(s)) return 'html';
+    s = s.replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '""');
+    if (/(?:^|[;{}\s(])(?:const|let|var|function|class|import|export|return|async|if|for)\s*[\s({]|=>|===|\)\s*;|^\s*["']use strict/m.test(s.replace(/@(?:import|media|supports|container)[^;{]*/g, '').replace(/[.#][\w-]+/g, ''))) return 'js';
+    if (/^@(?:charset|import|media|font-face|layer|keyframes|supports|property|container)\b/m.test(s) || /[^{}=;()]*[^{}=;]*\{\s*(?:[-\w]+\s*:[^{}]*|[&.#a-z][^{};]*\{)/i.test(s)) return 'css';
+    return null;
+  }
+
+  /* ---------- getting code in ---------- */
+
+  function arrived(text, lang) {
+    var known = lang || detect(text);
+    if (known && known !== choice.lang) setPick('lang', known);
+    fresh = false;
+    run();
+  }
 
   function loadFile(file) {
     if (!file) return;
-    if (file.size > MAX_BYTES) { fail('TooLarge'); return; }
-    var ext = (file.name.split('.').pop() || '').toLowerCase();
-    if (EXT_TO_LANG[ext]) applyLanguage(EXT_TO_LANG[ext]);
+    if (file.size > MAX_BYTES) { fail('TooLarge'); paint(); return; }
+    var dot = file.name.lastIndexOf('.');
     file.text().then(function (text) {
-      setInputValue(text);
-      clearMessage();
-      focusInput();
-    }).catch(function () { fail('Unknown'); });
+      setText('input', text);
+      fileName = file.name.slice(0, dot > 0 ? dot : undefined).replace(/\.min$/, '');
+      arrived(text, EXT_TO_LANG[file.name.slice(dot + 1).toLowerCase()]);
+    }).catch(function () { fail('Unknown'); paint(); });
   }
 
-  function copyOutput() {
-    if (!copyBtn) return;
-    var text = outputValue();
-    if (!text) return;
+  input.addEventListener('paste', function () {
+    var whole = input.selectionEnd - input.selectionStart === input.value.length;
+    setTimeout(function () {
+      if (!input.value.trim()) return;
+      if (whole) { fileName = ''; input.scrollTop = 0; arrived(input.value); } else run();
+    });
+  });
 
+  input.addEventListener('input', function () {
+    fresh = false;
+    if (flight) { flight.abort(); flight = null; }
+    if (!msg.hidden) say('');
+    paint();
+  });
+
+  exampleBtn.addEventListener('click', function () {
+    fileName = '';
+    var text = (choice.mode === 'beautify' ? PACKED : EXAMPLE)[choice.lang];
+    setText('input', text);
+    arrived(text, choice.lang);
+  });
+
+  clearBtn.addEventListener('click', function () {
+    if (flight) { flight.abort(); flight = null; }
+    fileName = '';
+    fresh = false;
+    setText('input', '');
+    setText('output', '');
+    stats.hidden = true;
+    say('');
+    paint();
+    input.focus();
+  });
+
+  $('[data-open-file]').addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    loadFile(fileInput.files[0]);
+    fileInput.value = ''; // so the same file can be picked twice
+  });
+
+  // Counting enter and leave keeps the overlay from flickering as the pointer
+  // crosses child elements.
+  var depth = 0;
+  function carriesFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') !== -1; }
+  function setDrop(on) { if (!on) depth = 0; dropzone.classList.toggle('is-on', on); }
+  addEventListener('dragenter', function (e) { if (carriesFiles(e)) { depth++; setDrop(true); } });
+  addEventListener('dragover', function (e) { if (carriesFiles(e)) e.preventDefault(); });
+  addEventListener('dragleave', function (e) { if (carriesFiles(e) && --depth <= 0) setDrop(false); });
+  addEventListener('drop', function (e) {
+    if (!carriesFiles(e)) return;
+    e.preventDefault();
+    setDrop(false);
+    loadFile(e.dataTransfer.files[0]);
+  });
+
+  /* ---------- getting code out ---------- */
+
+  copyBtn.addEventListener('click', function () {
     var done = function () {
       copyText.textContent = copyBtn.dataset.copied;
       copyBtn.classList.add('is-done');
-      clearTimeout(copyTimer); // never leave the button stuck on "Copied"
+      clearTimeout(copyTimer);
       copyTimer = setTimeout(function () {
         copyText.textContent = copyLabel;
         copyBtn.classList.remove('is-done');
       }, COPIED_MS);
     };
-
     var legacy = function () {
-      // Older browsers, and any context where the clipboard API is blocked.
-      output.removeAttribute('readonly');
       output.select();
-      try { document.execCommand('copy'); done(); } catch (e) { /* nothing else to try */ }
-      output.setAttribute('readonly', '');
+      try { if (document.execCommand('copy')) done(); } catch (e) { /* no clipboard here */ }
       output.setSelectionRange(0, 0);
+      copyBtn.focus();
     };
+    if (navigator.clipboard) navigator.clipboard.writeText(output.value).then(done, legacy);
+    else legacy();
+  });
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, legacy);
-    } else {
-      legacy();
-    }
-  }
-
-  function download() {
-    var text = outputValue();
-    if (!text) return;
-    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  downloadBtn.addEventListener('click', function () {
+    var url = URL.createObjectURL(new Blob([output.value], { type: 'text/plain;charset=utf-8' }));
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'formatted.' + get('lang');
-    document.body.appendChild(a);
+    a.download = (fileName || FILE_NAME[choice.lang]) + (choice.mode === 'minify' ? '.min.' : '.') + choice.lang;
     a.click();
-    a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  }
-
-  /* ---------- wiring ---------- */
-
-  radios('lang').forEach(function (el) {
-    el.addEventListener('change', afterLanguageChange);
   });
 
-  radios('mode').forEach(function (el) {
-    el.addEventListener('change', function () {
-      remember('formatter-mode', el.value);
-      syncMode();
-    });
-  });
-
-  if (runBtn) runBtn.addEventListener('click', run);
-  if (copyBtn) copyBtn.addEventListener('click', copyOutput);
-  if (downloadBtn) downloadBtn.addEventListener('click', download);
-
-  var clearBtn = $('[data-clear]');
-  if (clearBtn) clearBtn.addEventListener('click', function () {
-    setInputValue('');
-    setOutputValue('');
-    if (statsEl) statsEl.hidden = true;
-    if (meterFill) meterFill.style.width = '0%';
-    clearMessage();
-    focusInput();
-  });
-
-  var openBtn = $('[data-open-file]');
-  if (openBtn && fileInput) {
-    openBtn.addEventListener('click', function () { fileInput.click(); });
-    fileInput.addEventListener('change', function () {
-      loadFile(fileInput.files && fileInput.files[0]);
-      fileInput.value = ''; // so the same file can be picked twice
-    });
-  }
-
-  // Drag and drop over the whole page. Counting enter/leave avoids the overlay
-  // flickering as the pointer crosses child elements.
-  var dragDepth = 0;
-  function setDrop(state) { if (dropzone) dropzone.hidden = !state; }
-
-  window.addEventListener('dragenter', function (e) {
-    if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') === -1) return;
-    dragDepth++;
-    setDrop(true);
-  });
-  window.addEventListener('dragover', function (e) {
-    if (dropzone && !dropzone.hidden) e.preventDefault();
-  });
-  window.addEventListener('dragleave', function () {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (!dragDepth) setDrop(false);
-  });
-  window.addEventListener('drop', function (e) {
-    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
-    e.preventDefault();
-    dragDepth = 0;
-    setDrop(false);
-    loadFile(e.dataTransfer.files[0]);
-  });
-
+  runBtn.addEventListener('click', run);
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); }
   });
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $('[data-run-kbd]').textContent = '⌘ ↵';
 
   /* ---------- start ---------- */
 
-  // Restore first, attach second: the editors want the real language, not the
-  // one that happened to be checked in the markup.
-  var savedTab = recall('formatter-tab');
-  if (savedTab) set('lang', savedTab);
-  var savedMode = recall('formatter-mode');
-  if (savedMode) set('mode', savedMode);
-
-  var kbd = $('[data-run-kbd]');
-  if (kbd && /Mac|iPhone|iPad/.test(navigator.platform || '')) kbd.textContent = '⌘ ↵';
-
-  attachEditors(get('lang'));
-  syncMode();
-  syncOutputActions();
-  placeAll();
-  watchSegs();
+  setMode(recall('formatter-mode') === 'beautify' ? 'beautify' : 'minify');
+  setPick('lang', EXT_TO_LANG[recall('formatter-tab')] || 'css');
+  setPick('indent', recall('formatter-indent') || '2');
+  paint();
+  // A reload can bring the text back into the field without an input event.
+  addEventListener('pageshow', paint);
 })();
