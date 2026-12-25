@@ -123,6 +123,8 @@
 
     msg.hidden = hush.hidden = true;
     stats.hidden = false;
+    // Beautifying tidy code changes nothing worth a figure.
+    pct.parentNode.style.visibility = data.saved_bytes === 0 ? 'hidden' : '';
     label.textContent = grew ? label.dataset.grew : label.dataset.saved;
     pct.textContent = (grew ? '+' : '') + nf.format(percent < 10 ? percent : Math.round(percent)) + '%';
     $('[data-stat="in"]').textContent = formatBytes(data.input_bytes);
