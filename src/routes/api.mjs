@@ -6,9 +6,9 @@ import { config } from '../config.mjs';
 import { readBody, extractInput, BodyTooLarge } from '../http/body.mjs';
 import { sendJson, sendText, sendError, corsHeaders, ERRORS } from '../http/respond.mjs';
 import { clientIp } from '../http/ip.mjs';
-import { check, consume } from '../limits/rate.mjs';
+import { check, consume, LIMITS } from '../limits/rate.mjs';
 import { storageKind } from '../limits/db.mjs';
-import { format } from '../engines/index.mjs';
+import { format, warmUp } from '../engines/index.mjs';
 
 const ACTIONS = new Set(['minify', 'beautify']);
 const LANGUAGES = new Set(['css', 'js', 'html']);
@@ -77,7 +77,7 @@ export async function handleApi(req, res, url) {
     const state = check(clientIp(req));
     sendJson(res, 200, {
       ok: true,
-      limits: { second: 2, minute: 50, hour: 500, day: 1000, month: 10000 },
+      limits: LIMITS,
       remaining: state.remaining,
       retry_after: state.allowed ? 0 : state.retryAfter,
     }, { ...corsHeaders(), ...rateHeaders(state.remaining) });
@@ -119,14 +119,18 @@ export async function handleApi(req, res, url) {
     return;
   }
 
+  const declared = Number.parseInt(req.headers['content-length'] || '', 10) || 0;
+  if (declared > 0 && declared <= config.maxBytes) warmUp({ action, language, bytes: declared });
+
   let body;
   try {
     body = await readBody(req);
   } catch (error) {
     if (error instanceof BodyTooLarge) {
+      // The rest of the body is never read, so the connection cannot be reused.
       sendError(res, 413,
         `The body is over the ${Math.floor(config.maxBytes / 1024 / 1024)} MB limit.`,
-        headers);
+        { ...headers, Connection: 'close' });
       return;
     }
     sendError(res, 400, 'The request body could not be read.', headers, ERRORS.BAD_REQUEST);
@@ -143,12 +147,16 @@ export async function handleApi(req, res, url) {
     return;
   }
 
+  const gone = new AbortController();
+  res.on('close', () => gone.abort());
+
   try {
     const result = await format({
       action,
       language,
       code: parsed.input,
       indent: indentFrom(url),
+      signal: gone.signal,
     });
 
     const inputBytes = Buffer.byteLength(parsed.input, 'utf8');
@@ -188,6 +196,11 @@ export async function handleApi(req, res, url) {
     }, success);
   } catch (error) {
     const kind = error?.kind;
+
+    if (kind === 'gone') {
+      log({ ev: 'gone', action, lang: language });
+      return;
+    }
 
     if (kind === 'invalid') {
       log({ ev: 'invalid', action, lang: language });

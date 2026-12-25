@@ -25,10 +25,12 @@ export function readBody(req, limit = config.maxBytes) {
     req.on('data', (chunk) => {
       size += chunk.length;
       if (size > limit) {
-        // Stop reading and stop the sender: without destroy() the client keeps
-        // pushing a body nobody will ever look at.
+        // Stop reading but keep the socket: destroying it here would drop the 413
+        // on its way out. The route closes the connection behind the answer.
+        req.pause();
+        req.removeAllListeners('data');
+        chunks.length = 0;
         reject(new BodyTooLarge());
-        req.destroy();
         return;
       }
       chunks.push(chunk);
@@ -44,8 +46,7 @@ export function readBody(req, limit = config.maxBytes) {
 //   application/x-www-form-urlencoded  ->  the `input` field, the shape
 //       minifier APIs conventionally take.
 //   application/json                   ->  { "input": "…" }
-//   anything else                      ->  the body itself, which is what
-//       `curl --data-binary @file.css` sends and what a person expects.
+//   anything else                      ->  the body itself.
 //
 // A malformed JSON body is not an internal error: the caller sent it, so it
 // comes back as 400 with a reason.
@@ -53,8 +54,11 @@ export function extractInput(buffer, contentType = '') {
   const type = contentType.split(';')[0].trim().toLowerCase();
 
   if (type === 'application/x-www-form-urlencoded') {
-    const params = new URLSearchParams(buffer.toString('utf8'));
-    return { input: params.get('input') ?? '' };
+    const text = buffer.toString('utf8');
+    const input = new URLSearchParams(text).get('input');
+    // `curl --data-binary @file.css` claims to be a form unless told otherwise.
+    // These characters never occur in an encoded one, so the body is the code.
+    return { input: input ?? (/[\s{}<>;"]/.test(text) ? text : '') };
   }
 
   if (type === 'application/json') {

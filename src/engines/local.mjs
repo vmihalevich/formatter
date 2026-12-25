@@ -13,6 +13,8 @@
  *   'unsupported' — no local implementation for that combination
  */
 
+import { compactCss, CssSyntaxError } from './css-compact.mjs';
+
 const LANGUAGES = new Set(['css', 'js', 'html']);
 
 /** Build the Error shape the API layer maps onto 400/422 responses. */
@@ -74,111 +76,137 @@ function loadBeautify() {
   return beautifyPromise;
 }
 
+/** Imports what a job will need, so the source does not wait for it. */
+export async function preload(action, language) {
+  if (action === 'beautify') await loadBeautify();
+  else if (language === 'js') await loadTerser();
+  else if (language === 'css') await loadCleanCss();
+  else await Promise.all([loadHtmlMinifier(), loadCleanCss(), loadTerser()]);
+}
+
 /* -------------------------------------------------------------------------
  * Minify
  * ---------------------------------------------------------------------- */
 
-async function minifyCss(code) {
+/**
+ * compactCss() keeps every token; clean-css then shortens values on top of it.
+ * clean-css deletes what it does not know and at best leaves a warning, so its
+ * result counts only for a sheet it read in full.
+ */
+async function shrinkCss(code) {
+  const compact = compactCss(code);
+  if (compact.nested) return compact.output;
   const CleanCSS = await loadCleanCss();
   const result = new CleanCSS({
-    // Level 1 only: whitespace, comments, trivial value shortening. Level 2
-    // merges and reorders rules, which can change cascade behaviour, and the
-    // output has to render the same page as the input, every time.
+    // Level 2 merges and reorders rules, which can change the cascade.
     level: 1,
-    // Default is `['local']`, i.e. clean-css would resolve `@import` by
-    // reading files off disk relative to cwd. Arbitrary CSS arrives here over
-    // HTTP, so inlining is a file-disclosure vector: turn it off outright and
-    // leave `@import` statements exactly as written.
+    // The default resolves `@import` by reading local files: with CSS arriving
+    // over HTTP that is a file-disclosure hole.
     inline: ['none'],
-    // No source file to be relative to, so URL rebasing could only corrupt
-    // paths.
+    // There is no source file for URLs to be relative to.
     rebase: false,
     returnPromise: false,
-  }).minify(code);
-
-  if (result.errors?.length) {
-    throw fail('invalid', 'CSS could not be parsed', result.errors.join('; '));
-  }
-
-  const styles = result.styles ?? '';
-  // clean-css almost never fills `errors`: it recovers from anything, files
-  // the complaint under `warnings` and hands back whatever it salvaged. The
-  // one signal worth acting on is salvaging *nothing* from a source that was
-  // not merely comments and whitespace — that is a source it could not read,
-  // and returning an empty box with a 200 would be the unhelpful answer.
-  if (styles === '' && hasSubstance(code)) {
-    throw fail(
-      'invalid',
-      'CSS could not be parsed',
-      result.warnings?.length ? result.warnings.join('; ') : 'the source produced no output',
-    );
-  }
-  return { output: styles };
+  }).minify(compact.output);
+  return result.errors?.length || result.warnings?.length ? compact.output : result.styles;
 }
 
-/** True when the source is more than comments and whitespace. */
-function hasSubstance(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '').trim() !== '';
+async function minifyCss(code) {
+  try {
+    return { output: await shrinkCss(code) };
+  } catch (err) {
+    if (!(err instanceof CssSyntaxError)) throw err;
+    throw fail('invalid', 'CSS could not be parsed', err.message);
+  }
+}
+
+const TERSER = Object.freeze({
+  // ecma 2020 lets terser emit modern syntax it would otherwise have to expand.
+  ecma: 2020,
+  compress: true,
+  mangle: true,
+  format: { comments: false },
+  sourceMap: false,
+});
+
+async function shrinkJs(code, parse = {}) {
+  const { minify } = await loadTerser();
+  // terser writes into the options it is given, so each call gets its own copy.
+  const options = (extra) => ({ ...TERSER, format: { ...TERSER.format }, parse: { ...parse, ...extra } });
+  try {
+    return (await minify(code, options())).code;
+  } catch (err) {
+    // Top-level await parses only as a module. Only the parser is told so:
+    // top-level names stay as written.
+    if (!/\bawait\b/.test(code)) throw err;
+    return (await minify(code, options({ module: true }))).code;
+  }
 }
 
 async function minifyJs(code) {
-  const { minify } = await loadTerser();
-  let result;
+  let output;
   try {
-    result = await minify(code, {
-      // `ecma: 2020` lets terser emit modern syntax it would otherwise have
-      // to expand; anything older costs bytes for no benefit here.
-      ecma: 2020,
-      compress: true,
-      mangle: true,
-      format: { comments: false },
-      // Nowhere to serve a map from, and it would only bloat the response.
-      sourceMap: false,
-    });
+    output = await shrinkJs(code);
   } catch (err) {
     throw fail('invalid', 'JavaScript could not be parsed', parserDetail(err));
   }
-  if (typeof result.code !== 'string') {
+  if (typeof output !== 'string') {
     throw fail('invalid', 'JavaScript could not be minified', 'terser produced no output');
   }
-  return { output: result.code };
+  return { output };
+}
+
+/* Inside a page a style or a script that does not parse is left as written:
+ * one bad inline handler is no reason to refuse the whole document. */
+
+async function pageCss(text, type) {
+  const [head, tail] = type === 'inline' ? ['*{', '}'] : type === 'media' ? ['@media ', '{a{top:0}}'] : ['', ''];
+  try {
+    const out = await shrinkCss(head + text + tail);
+    return out.startsWith(head) && out.endsWith(tail) ? out.slice(head.length, out.length - tail.length) : text;
+  } catch {
+    return text;
+  }
+}
+
+async function pageJs(text, inline) {
+  // The `<!--` … `-->` wrapper that hid scripts from very old browsers.
+  const start = /^\s*<!--.*/.exec(text);
+  const code = start ? text.slice(start[0].length).replace(/\n\s*-->\s*$/, '') : text;
+  try {
+    return (await shrinkJs(code, { bare_returns: Boolean(inline) })).replace(/;$/, '');
+  } catch {
+    return text;
+  }
 }
 
 async function minifyHtml(code) {
   const minify = await loadHtmlMinifier();
   try {
     const output = await minify(code, {
-      // Collapse runs of whitespace, but keep one space where one space was:
-      // `collapseInlineTagWhitespace` (which would delete the gap between
-      // `<span>a</span> <span>b</span>`) stays off, so rendering is untouched.
-      // `pre`, `textarea` and friends are protected by the minifier itself.
+      // Runs of whitespace collapse to one space, and one space stays one space:
+      // `collapseInlineTagWhitespace` would delete the gap between inline tags.
       collapseWhitespace: true,
       conservativeCollapse: false,
       collapseInlineTagWhitespace: false,
       preserveLineBreaks: false,
 
       removeComments: true,
-      // e.g. `method="get"`, `type="text"` on an input — attributes whose
-      // value is already the HTML default.
       removeRedundantAttributes: true,
 
-      // Inline assets are worth minifying, with the same conservative
-      // settings the standalone paths use.
-      minifyCSS: { level: 1, inline: ['none'], rebase: false },
-      minifyJS: { ecma: 2020, compress: true, mangle: true, format: { comments: false } },
+      minifyCSS: pageCss,
+      minifyJS: pageJs,
 
-      // Everything below is deliberately left at "keep the byte". Silently
-      // changing a page is worse than saving fewer bytes:
-      keepClosingSlash: true, // inline SVG really does need `<path/>` to self-close
+      // Everything below keeps the byte: silently changing a page is worse
+      // than saving less.
+      keepClosingSlash: true, // inline SVG needs `<path/>` to self-close
       removeAttributeQuotes: false,
       removeOptionalTags: false,
-      removeEmptyAttributes: false, // `class=""` can still be matched by CSS/JS
+      removeEmptyAttributes: false, // `class=""` can be matched by CSS and JS
       collapseBooleanAttributes: false, // `disabled="disabled"` is read back by some scripts
       decodeEntities: false,
       useShortDoctype: false, // a doctype swap can flip the rendering mode
-      sortAttributes: false, // gzip-only wins, and reordering breaks exact attribute matches
+      sortAttributes: false, // breaks exact attribute matches
       sortClassName: false,
-      // Surface a broken document as 422 rather than emitting mangled markup.
       continueOnParseError: false,
     });
     return { output };

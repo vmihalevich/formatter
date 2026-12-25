@@ -80,9 +80,9 @@ HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
 #
 # --max-old-space-size is the one flag that earns its place, and it costs nothing
 # at idle: it is a ceiling, not a reservation, so the heap still starts small and
-# grows only if something asks it to. The formatters run in a worker
-# thread with its own 192 MB heap limit (src/engines/pool.mjs), so a pathological
-# 2 MB source costs one 422 for one caller. This flag bounds the main thread so
-# both heaps together stay under the 384 MB container limit and the kernel never
-# OOM-kills the process.
-CMD ["node", "--max-old-space-size=256", "src/server.mjs"]
+# grows only if something asks it to. The formatters run in two worker
+# threads with heap limits of their own, 48 and 192 MB (src/engines/pool.mjs), so a
+# pathological 2 MB source costs one 422 for one caller. The main thread only
+# moves requests and files; 112 MB keeps the three heaps together under the 384 MB
+# container limit, so the kernel never OOM-kills the process.
+CMD ["node", "--max-old-space-size=112", "src/server.mjs"]
