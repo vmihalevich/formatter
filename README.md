@@ -108,16 +108,16 @@ Served at the root of `formatter.<domain>`; the `apps` gallery of the lab frames
 from there. The folder travels in the labs `apps` content archive
 (`node scripts/content.mjs push apps`), not in git. `Dockerfile` builds one
 `node:24-alpine` image; the container `formatter-web` and its rate-limit volume are
-declared in `labs/compose.stack.yaml`, and the edge Caddy (`_infra/caddy/Caddyfile`)
+declared in `websites/labs/compose.stack.yaml`, and the edge Caddy (`websites/infra/caddy/Caddyfile`)
 proxies `formatter.<domain>` to it on `3050` with the security headers. Locally the
 site is at `http://localhost:3050/`. `FORMATTER_BASE` (default empty; it must match
 `BASE` in `web/seo.mjs`) serves it under a path prefix instead. Old links into
-`lab.<domain>/apps/formatter/...` are redirected to the same path here by `labs-web`,
+`labs.<domain>/apps/formatter/...` are redirected to the same path here by `labs-web`,
 and a request that still reaches the process with that prefix gets a `308` to the
 path without it.
 
 ```bash
-cd ../../_infra   # on the server: ~/projects/_infra
+cd ~/projects/websites/infra   # on the server
 docker compose up -d --build formatter-web
 ```
 

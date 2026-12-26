@@ -107,16 +107,16 @@ node scripts/bench.mjs   # задержка, пропускная способн
 Открывается в корне `formatter.<domain>`; галерея `apps` в лабе встраивает его
 оттуда. Папка ездит в архиве раздела `apps` у labs (`node scripts/content.mjs push apps`),
 а не в git. `Dockerfile` собирает один образ на `node:24-alpine`; контейнер
-`formatter-web` и том со счётчиками лимитов объявлены в `labs/compose.stack.yaml`, а
-edge-Caddy (`_infra/caddy/Caddyfile`) проксирует туда `formatter.<domain>` на порт
+`formatter-web` и том со счётчиками лимитов объявлены в `websites/labs/compose.stack.yaml`, а
+edge-Caddy (`websites/infra/caddy/Caddyfile`) проксирует туда `formatter.<domain>` на порт
 `3050` и ставит заголовки безопасности. Локально сайт открывается на
 `http://localhost:3050/`. `FORMATTER_BASE` (по умолчанию пусто; должен совпадать с
 `BASE` в `web/seo.mjs`) переносит его под префикс пути. Старые ссылки на
-`lab.<domain>/apps/formatter/...` `labs-web` перенаправляет на тот же путь здесь, а
+`labs.<domain>/apps/formatter/...` `labs-web` перенаправляет на тот же путь здесь, а
 запрос, который всё же дошёл до процесса с этим префиксом, получает `308` на путь без него.
 
 ```bash
-cd ../../_infra   # на сервере: ~/projects/_infra
+cd ~/projects/websites/infra   # на сервере
 docker compose up -d --build formatter-web
 ```
 

@@ -1,6 +1,6 @@
 # formatter — one Node process serves the generated site and the API.
 #
-# Base: node:24-alpine, the stack default (../../_infra/README.md). Here it is
+# Base: node:24-alpine, the stack default. Here it is
 # the right base rather than a compromise, because this project has no native
 # module at all: the rate-limit counters use `node:sqlite`, which is built into
 # Node 24, and every formatter it can reach for (terser, clean-css, js-beautify,
