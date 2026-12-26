@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node scripts/check-syntax.mjs && node scripts/check-locales.mjs && node --test test/engines.test.mjs && node test/smoke.mjs"
+    "check": "node scripts/check-syntax.mjs && node scripts/check-locales.mjs && node --test test/engines.test.mjs test/language.test.mjs && node test/smoke.mjs"
   },
   "dependencies": {
     "clean-css": "^5.3.3",

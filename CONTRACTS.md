@@ -226,6 +226,7 @@ Each path has one owner; a change outside it goes through that owner's contract.
 | `web/seo.mjs`, `public/*` | meta, JSON-LD, robots, llms, manifest, icons |
 | `scripts/build.mjs`, `scripts/check-locales.mjs` | the localised build |
 | `test/engines.test.mjs` | what the formatters may never do to the code; the worker pool |
+| `test/language.test.mjs` | the language redirect as built: no page may send a visitor to itself |
 | `test/smoke.mjs` | the HTTP contract, end to end |
 | `scripts/bench.mjs` | latency, throughput and memory over HTTP |
 | `Dockerfile`, `README*.md` | shipping (the container is declared in `labs/compose.stack.yaml`) |

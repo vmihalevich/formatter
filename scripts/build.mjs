@@ -415,7 +415,7 @@ ${items}
 const versionOf = (body) => createHash('sha256').update(body).digest('hex').slice(0, 8);
 
 /** Every file of web/assets as it will be served: url -> { body, version }. */
-async function loadAssets(dir) {
+async function loadAssets(dir, seo) {
   const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile() && !IGNORED_FILES.has(entry.name))
     .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
@@ -428,6 +428,8 @@ async function loadAssets(dir) {
     const type = /\.(css|js)$/.exec(name)?.[1];
     if (type) {
       let text = body.toString('utf8');
+      // Before minifying: the minifier folds the placeholder's own length into the code.
+      text = replaceAll(text, '{{BASE}}', seo.BASE);
       if (type === 'css') {
         text = text.replace(/url\('(?!data:)([^'?#]+)'\)/g, (whole, url) => {
           const asset = assets.get(path.posix.join('/assets', path.posix.dirname(name), url));
@@ -589,7 +591,7 @@ async function main() {
   const seo = await loadSeo();
   const dicts = await loadDictionaries();
 
-  const assets = await loadAssets(path.join(WEB, 'assets'));
+  const assets = await loadAssets(path.join(WEB, 'assets'), seo);
 
   // Templates and partials are read once and reused for all 24 renders.
   const templates = new Map();
